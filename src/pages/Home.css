@@ -1,61 +1,341 @@
-/* ==========================================
-   Home.jsx — Homepage styles
-   ========================================== */
+/* ==========================================================================
+   Home.css — Split-Screen Landing Page (2 Sisi: Portofolio vs Manajemen Tugas)
+   Selaras dengan estetika editorial portoziyad.web.id
+   ========================================================================== */
 
-/* ── Outer container (clips horizontal overflow) ── */
-.home {
+.gateway {
   position: fixed;
   inset: 0;
-  overflow: hidden;
-}
-
-/* ── Horizontal rail (moves on scroll) ── */
-.home__rail {
-  display: flex;
-  flex-direction: row;
-  height: 100vh;
-  will-change: transform;
-  /* transform driven by JS */
-}
-
-/* ── Minimap strip at top (thumbnail row) ── */
-.home__minimap {
-  position: fixed;
-  top: 0;
   left: var(--sidebar-w);
   right: var(--sidebar-w);
-  height: 3px;
-  z-index: 40;
-  background: var(--border);
-}
-
-.home__minimap-progress {
-  height: 100%;
-  background: var(--accent);
-  transition: width 0.3s ease;
-}
-
-/* ── Annotations sidebar (ON/OFF labels, right) ── */
-.home__annotations {
-  position: fixed;
-  right: calc(var(--sidebar-w) + 4px);
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 40;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 28px;
-  pointer-events: none;
+  overflow: hidden;
+  z-index: 10;
 }
 
-.home__annotation-label {
-  writing-mode: vertical-rl;
+/* ── Top Center Pill (mirrors scroll hint pill) ── */
+.gateway__top-pill {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  border: 1.5px solid var(--text-dark);
+  border-radius: 999px;
+  padding: 5px 22px;
+  background: var(--bg-main);
+  font-family: var(--font-script);
+  font-size: 16px;
+  color: var(--text-dark);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ── 2-Sided Split Container ── */
+.gateway__split {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: calc(100vh - 48px);
+}
+
+/* ── Individual Side Panel ── */
+.gateway__panel {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 72px 56px 68px;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    flex 0.65s var(--ease-smooth),
+    background-color 0.45s ease,
+    opacity 0.45s ease;
+  outline: none;
+}
+
+.gateway__panel.is-active {
+  flex: 1.22;
+  background-color: rgba(255, 255, 255, 0.42);
+}
+
+.gateway__panel.is-dimmed {
+  flex: 0.88;
+  opacity: 0.72;
+}
+
+/* ── Decorative ShapeMockup Composition in Background ── */
+.gateway__shapes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.gateway__shape {
+  position: absolute;
+  transition: transform 0.65s var(--ease-smooth), opacity 0.45s ease;
+  opacity: 0.82;
+}
+
+/* Left Panel Shapes */
+.gateway__shape--l1 {
+  top: 12%;
+  left: 10%;
+  width: 220px;
+  height: 170px;
+  transform: rotate(-3deg);
+  z-index: 1;
+}
+
+.gateway__shape--l2 {
+  top: 22%;
+  left: 34%;
+  width: 165px;
+  height: 130px;
+  transform: rotate(2deg);
+  z-index: 2;
+}
+
+.gateway__shape--l3 {
+  top: 14%;
+  left: 58%;
+  width: 68px;
+  height: 68px;
+  z-index: 3;
+}
+
+/* Right Panel Shapes */
+.gateway__shape--r1 {
+  top: 12%;
+  right: 14%;
+  width: 220px;
+  height: 165px;
+  transform: rotate(2.5deg);
+  z-index: 1;
+}
+
+.gateway__shape--r2 {
+  top: 23%;
+  right: 34%;
+  width: 175px;
+  height: 130px;
+  transform: rotate(-2deg);
+  z-index: 2;
+}
+
+.gateway__shape--r3 {
+  top: 14%;
+  right: 56%;
+  width: 96px;
+  height: 54px;
+  z-index: 3;
+}
+
+/* Hover lift on shapes */
+.gateway__panel:hover .gateway__shape:nth-child(1) {
+  transform: translate(-6px, -8px) rotate(-1.5deg) scale(1.03);
+}
+
+.gateway__panel:hover .gateway__shape:nth-child(2) {
+  transform: translate(8px, 6px) rotate(1.5deg) scale(1.03);
+}
+
+.gateway__panel:hover .gateway__shape:nth-child(3) {
+  transform: translate(0, -10px) scale(1.06);
+}
+
+/* ── Panel Foreground Content ── */
+.gateway__content {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 520px;
+}
+
+.gateway__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gateway__num {
   font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.25em;
+  font-size: 12px;
+  color: var(--text-dark);
+  letter-spacing: 0.08em;
+}
+
+.gateway__category {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--muted);
-  opacity: 0.6;
-  white-space: nowrap;
+}
+
+.gateway__title {
+  font-family: var(--font-serif);
+  font-size: clamp(44px, 5.8vw, 88px);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  color: var(--text-dark);
+  transition: transform 0.4s var(--ease-smooth);
+}
+
+.gateway__panel:hover .gateway__title {
+  transform: translateX(6px);
+}
+
+.gateway__script {
+  font-family: var(--font-script);
+  font-size: clamp(20px, 2.2vw, 28px);
+  color: #444;
+  margin-top: 2px;
+}
+
+.gateway__desc {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.65;
+  color: #4a4a4a;
+  max-width: 460px;
+  margin-top: 4px;
+}
+
+/* ── CTA Button inside each side ── */
+.gateway__cta-row {
+  margin-top: 18px;
+}
+
+.gateway__cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1.5px solid var(--text-dark);
+  background: transparent;
+  color: var(--text-dark);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: all 0.3s var(--ease-smooth);
+}
+
+.gateway__panel:hover .gateway__cta-btn {
+  background: var(--bg-dark);
+  color: var(--text-light);
+  border-color: var(--bg-dark);
+}
+
+.gateway__panel:hover .gateway__cta-btn--accent {
+  background: var(--bg-dark);
+  color: var(--accent);
+}
+
+.gateway__cta-arrow {
+  display: inline-block;
+  transition: transform 0.3s var(--ease-smooth);
+}
+
+.gateway__panel:hover .gateway__cta-arrow {
+  transform: translateX(5px);
+}
+
+/* ── Center Vertical Hairline Divider ── */
+.gateway__divider {
+  position: relative;
+  width: 1px;
+  background: var(--border);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gateway__divider-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+}
+
+/* ── Bottom Bar Strip ── */
+.gateway__bottom {
+  height: 48px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--bg-main);
+  z-index: 25;
+}
+
+.gateway__bottom-center {
+  color: var(--text-dark);
+}
+
+/* ── Responsive Layout (Mobile / Tablet Stack) ── */
+@media (max-width: 900px) {
+  .gateway {
+    overflow-y: auto;
+  }
+
+  .gateway__split {
+    flex-direction: column;
+    height: auto;
+    min-height: calc(100vh - 48px);
+  }
+
+  .gateway__panel {
+    padding: 56px 28px 40px;
+    min-height: 46vh;
+  }
+
+  .gateway__divider {
+    width: 100%;
+    height: 1px;
+  }
+
+  .gateway__shapes {
+    opacity: 0.35;
+  }
+
+  .gateway__bottom {
+    padding: 0 16px;
+    font-size: 9px;
+  }
+
+  .gateway__bottom-left,
+  .gateway__bottom-right {
+    display: none;
+  }
+
+  .gateway__bottom {
+    justify-content: center;
+  }
 }
