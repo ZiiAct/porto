@@ -578,9 +578,11 @@ export default function Tasks() {
           <div className="tasks-list-panel">
             <div className="tasks-list-toolbar">
               <div className="tasks-panel-header">
-                <span className="tasks-panel-header__num">DAFTAR TUGAS</span>
+                <span className="tasks-panel-header__num">
+                  DAFTAR TUGAS • {stats.completedTasks} SELESAI / {stats.pendingTasks} BELUM SELESAI
+                </span>
                 <h2 className="tasks-panel-header__title">
-                  Daftar Tugas Kuliah ({filteredTasks.length})
+                  Daftar Tugas Kuliah ({filteredTasks.length} dari {stats.totalTasks} Tugas)
                 </h2>
               </div>
 
