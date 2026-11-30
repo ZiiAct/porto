@@ -76,11 +76,10 @@ export default function Portfolio() {
   const [isCompressing, setIsCompressing] = useState<boolean>(false);
   const [formNotice, setFormNotice] = useState<string | null>(null);
 
-  /* ── 4. STATE: Modal Detail Karya & Toggle Dokumentasi React (Fitur Interaktif 3) ── */
+  /* ── 4. STATE: Modal Detail Karya ── */
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null
   );
-  const [showReactDocs, setShowReactDocs] = useState<boolean>(false);
 
   /* Simpan perubahan daftar proyek ke localStorage */
   useEffect(() => {
@@ -231,6 +230,9 @@ export default function Portfolio() {
               <Link to="/" className="porto-nav-btn">
                 ← Menu Utama
               </Link>
+              <Link to="/katalog" className="porto-nav-btn">
+                Katalog Buku &amp; Anime (/katalog)
+              </Link>
               <Link to="/about" className="porto-nav-btn">
                 Profil Mahasiswa (/about)
               </Link>
@@ -254,7 +256,7 @@ export default function Portfolio() {
             </p>
           </div>
 
-          {/* Action Toolbar: Toggle Form Tambah Karya & Toggle Dokumentasi React */}
+          {/* Action Toolbar: Toggle Form Tambah Karya */}
           <div className="porto-action-bar">
             <button
               type="button"
@@ -266,16 +268,6 @@ export default function Portfolio() {
               {showAddForm
                 ? '✕ Tutup Form Tambah Karya'
                 : '+ Tambah Karya Baru / Kompres Gambar ke WebP'}
-            </button>
-
-            <button
-              type="button"
-              className="porto-cta-btn porto-cta-btn--secondary"
-              onClick={() => setShowReactDocs((prev) => !prev)}
-            >
-              {showReactDocs
-                ? 'Sembunyikan Dokumentasi Komponen React'
-                : '📖 Lihat Dokumentasi Arsitektur React'}
             </button>
           </div>
         </header>
@@ -547,133 +539,6 @@ export default function Portfolio() {
           )}
         </section>
 
-        {/* ── FITUR INTERAKTIF 3: DOKUMENTASI ARSITEKTUR REACT (COMPONENT-BASED UI) ── */}
-        {showReactDocs && (
-          <section
-            className="porto-react-docs"
-            id="react-architecture-docs"
-            aria-label="Dokumentasi Arsitektur Komponen React"
-          >
-            <div className="porto-react-docs__header">
-              <span className="porto-section-tag">
-                DOKUMENTASI TEKNIS • COMPONENT-BASED UI DEVELOPMENT WITH REACT
-              </span>
-              <h2>
-                Arsitektur Reusable Components, Props, State (useState), &amp; Event
-                Handling
-              </h2>
-              <p>
-                Penjelasan implementasi pengembangan antarmuka berbasis komponen
-                pada halaman portofolio <strong>Ziyadul Quwwah Ahmad Yasin (1247050053)</strong>:
-              </p>
-            </div>
-
-            <div className="porto-react-docs__grid">
-              <article className="porto-doc-card">
-                <span className="porto-doc-card__num">01 / REUSABLE COMPONENTS</span>
-                <h3>5 Komponen Mandiri di src/components/portfolio/</h3>
-                <ul>
-                  <li>
-                    <code>MediaRenderer.tsx</code>: Merender media secara kondisional
-                    (video YouTube &amp; Google Drive dengan preview autoplay tanpa
-                    suara, serta gambar lokal yang dikonversi otomatis ke format{' '}
-                    <code>.webp</code>).
-                  </li>
-                  <li>
-                    <code>TechBadge.tsx</code>: Komponen chip reusable untuk
-                    menampilkan tag keahlian dan badge status <em>Unggulan</em>.
-                  </li>
-                  <li>
-                    <code>FilterPill.tsx</code>: Komponen tombol filter kategori (
-                    <code>Semua</code>, <code>Unggulan</code>,{' '}
-                    <code>Video &amp; AMV</code>, <code>Design</code>).
-                  </li>
-                  <li>
-                    <code>ProjectCard.tsx</code>: Kartu karya minimalis ber-bezel
-                    tipis dengan tombol bintang Unggulan di pojok atas media.
-                  </li>
-                  <li>
-                    <code>DetailModal.tsx</code>: Overlay informasi lengkap dan
-                    pemutar media ukuran penuh saat kartu diklik.
-                  </li>
-                </ul>
-              </article>
-
-              <article className="porto-doc-card">
-                <span className="porto-doc-card__num">02 / PROPS &amp; TYPE SAFETY</span>
-                <h3>Aliran Data Satu Arah (Unidirectional Data Flow)</h3>
-                <p>
-                  Setiap komponen menggunakan kontrak TypeScript{' '}
-                  <code>interface</code> untuk memvalidasi <strong>Props</strong> yang
-                  diterima dari komponen induk (<code>Portfolio.tsx</code>):
-                </p>
-                <ul>
-                  <li>
-                    <strong>Data Props:</strong> Mengirimkan objek{' '}
-                    <code>project: ProjectItem</code>, <code>label: string</code>,{' '}
-                    <code>count: number</code>, dan <code>isActive: boolean</code>.
-                  </li>
-                  <li>
-                    <strong>Callback Props:</strong> Mengirimkan fungsi komunikasi
-                    anak-ke-induk seperti <code>onSelect</code>,{' '}
-                    <code>onToggleFeatured</code>, dan <code>onClose</code>.
-                  </li>
-                </ul>
-              </article>
-
-              <article className="porto-doc-card">
-                <span className="porto-doc-card__num">03 / REACT STATE (useState)</span>
-                <h3>Manajemen State Reaktif &amp; Persisten</h3>
-                <ul>
-                  <li>
-                    <code>projects</code>: Menyimpan array <code>ProjectItem[]</code>{' '}
-                    yang disinkronkan otomatis ke <code>localStorage</code>.
-                  </li>
-                  <li>
-                    <code>activeFilter</code> &amp; <code>searchQuery</code>:
-                    Mengontrol filter kategori dan pencarian teks secara real-time
-                    tanpa reload halaman.
-                  </li>
-                  <li>
-                    <code>compressionStats</code> &amp; <code>showAddForm</code>:
-                    Mengelola state form unggah gambar beserta metrik hasil kompresi{' '}
-                    <code>.webp</code>.
-                  </li>
-                  <li>
-                    <code>selectedProject</code> &amp; <code>showReactDocs</code>:
-                    Mengontrol visibilitas overlay <code>DetailModal</code> dan panel
-                    dokumentasi arsitektur ini.
-                  </li>
-                </ul>
-              </article>
-
-              <article className="porto-doc-card">
-                <span className="porto-doc-card__num">
-                  04 / EVENT HANDLING, CONDITIONAL &amp; LIST RENDERING
-                </span>
-                <h3>Interaktivitas &amp; Efisiensi DOM</h3>
-                <ul>
-                  <li>
-                    <strong>Event Handling:</strong> Menangani klik pada bintang
-                    unggulan di pojok media, klik kartu untuk membuka overlay detail,
-                    serta unggah file kompresor WebP (<code>compressImageToWebP</code>
-                    ).
-                  </li>
-                  <li>
-                    <strong>Conditional Rendering:</strong> Merender{' '}
-                    <code>&lt;iframe&gt;</code> vs <code>&lt;img&gt;</code> sesuai
-                    tipe media, pesan <em>empty-state</em>, serta overlay modal.
-                  </li>
-                  <li>
-                    <strong>List Rendering:</strong> Merender koleksi filter, kartu
-                    karya, dan daftar teknologi menggunakan <code>.map()</code> dengan
-                    prop <code>key</code> unik.
-                  </li>
-                </ul>
-              </article>
-            </div>
-          </section>
-        )}
       </div>
 
       {/* ── MODAL OVERLAY INFORMASI LENGKAP KARYA (Reusable Component #5) ── */}

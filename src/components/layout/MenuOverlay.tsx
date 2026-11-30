@@ -13,22 +13,28 @@ const NAV_ITEMS: NavItem[] = [
   {
     num: '02',
     title: 'Portfolio',
-    tag: 'Interactive Component UI',
+    tag: 'Video & Design Gallery',
     path: '/portfolio',
   },
   {
     num: '03',
+    title: 'Katalog',
+    tag: 'Katalog Buku & Anime (API)',
+    path: '/katalog',
+  },
+  {
+    num: '04',
     title: 'About',
     tag: 'Ziyadul Quwwah (1247050053)',
     path: '/about',
   },
   {
-    num: '04',
+    num: '05',
     title: 'Tasks',
-    tag: 'Aplikasi Tugas Kuliah & Docs',
+    tag: 'Manajemen Tugas Kuliah',
     path: '/tasks',
   },
-  { num: '05', title: 'Contact', tag: 'Get in touch', path: '/contact' },
+  { num: '06', title: 'Contact', tag: 'Get in touch', path: '/contact' },
 ];
 
 // Overlay animation variants

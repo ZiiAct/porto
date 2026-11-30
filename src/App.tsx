@@ -2,12 +2,17 @@
  * App.tsx — Root component (TypeScript)
  *
  * Provides:
+ *  - CatalogProvider (Global State via React Context API)
  *  - Fixed frame layout (sidebar, global student identity bar, menu button, menu overlay)
  *  - React Router page routing:
- *      /                   -> Home (Split-screen 2 sisi + Portfolio Highlights)
+ *      /                   -> Home (Split-screen 2 sisi + Quick Navigation)
  *      /porto, /portfolio  -> Portfolio (Component-Based Interactive Portfolio)
  *      /about              -> About (Profil Mahasiswa: Ziyadul Quwwah Ahmad Yasin - 1247050053)
- *      /tugas, /tasks      -> Tasks (Aplikasi Manajemen Daftar Tugas Kuliah & Dokumentasi)
+ *      /tugas, /tasks      -> Tasks (Aplikasi Manajemen Daftar Tugas Kuliah)
+ *      /katalog            -> CatalogLayout (Nested Route Parent)
+ *        ├── index         -> CatalogExplorePage (3 Anime & 3 Buku Favorit + API Search)
+ *        ├── favorit       -> CatalogFavoritesPage (Daftar Favorit & Catatan Pribadi)
+ *        └── :type/:id     -> CatalogDetailPage (Dynamic Route Detail Anime/Buku)
  *      /work, /contact
  */
 
@@ -15,6 +20,7 @@ import React, { useState } from 'react';
 import { Routes, Route, useLocation, Link } from 'react-router-dom';
 import { AnimatePresence, motion, Variants } from 'framer-motion';
 
+import { CatalogProvider } from './context/CatalogContext';
 import Sidebar from './components/layout/Sidebar';
 import MenuButton from './components/layout/MenuButton';
 import MenuOverlay from './components/layout/MenuOverlay';
@@ -26,16 +32,21 @@ import Work from './pages/Work';
 import About from './pages/About';
 import Contact from './pages/Contact';
 
+import CatalogLayout from './pages/catalog/CatalogLayout';
+import CatalogExplorePage from './pages/catalog/CatalogExplorePage';
+import CatalogFavoritesPage from './pages/catalog/CatalogFavoritesPage';
+import CatalogDetailPage from './pages/catalog/CatalogDetailPage';
+
 /* Page enter/exit variants */
 const pageVariants: Variants = {
   initial: { opacity: 0 },
   enter: {
     opacity: 1,
-    transition: { duration: 0.5, ease: [0.65, 0, 0.35, 1] },
+    transition: { duration: 0.45, ease: [0.65, 0, 0.35, 1] },
   },
   exit: {
     opacity: 0,
-    transition: { duration: 0.35, ease: [0.65, 0, 0.35, 1] },
+    transition: { duration: 0.3, ease: [0.65, 0, 0.35, 1] },
   },
 };
 
@@ -64,8 +75,12 @@ export default function App() {
   const toggleMenu = (): void => setMenuOpen((prev: boolean) => !prev);
   const closeMenu = (): void => setMenuOpen(false);
 
+  const routeKey = location.pathname.startsWith('/katalog')
+    ? '/katalog'
+    : location.pathname;
+
   return (
-    <>
+    <CatalogProvider>
       {/* ── Global horizontal hairlines ── */}
       <div className="grid-lines" aria-hidden="true">
         {[...Array(6)].map((_, i: number) => (
@@ -95,7 +110,7 @@ export default function App() {
 
       {/* ── Page content (routed) ── */}
       <AnimatePresence mode="wait">
-        <Routes location={location} key={location.pathname}>
+        <Routes location={location} key={routeKey}>
           <Route
             path="/"
             element={
@@ -120,6 +135,18 @@ export default function App() {
               </AnimatedPage>
             }
           />
+          <Route
+            path="/katalog"
+            element={
+              <AnimatedPage>
+                <CatalogLayout />
+              </AnimatedPage>
+            }
+          >
+            <Route index element={<CatalogExplorePage />} />
+            <Route path="favorit" element={<CatalogFavoritesPage />} />
+            <Route path=":type/:id" element={<CatalogDetailPage />} />
+          </Route>
           <Route
             path="/tugas"
             element={
@@ -162,6 +189,6 @@ export default function App() {
           />
         </Routes>
       </AnimatePresence>
-    </>
+    </CatalogProvider>
   );
 }

@@ -30,10 +30,14 @@ export default function Home() {
 
   return (
     <div className="gateway">
-      {/* Top center pill indicator with Student Identity */}
+      {/* Top center pill indicator with Student Identity & Quick Catalog Link */}
       <div className="gateway__top-pill">
         <Link to="/about">
           Ziyadul Quwwah Ahmad Yasin • NIM 1247050053
+        </Link>
+        <span> • </span>
+        <Link to="/katalog">
+          <strong>Katalog Buku &amp; Anime (/katalog) →</strong>
         </Link>
       </div>
 

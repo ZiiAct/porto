@@ -64,8 +64,14 @@ export default function About() {
             <Link to="/" className="about-nav-link">
               ← Menu Utama
             </Link>
-            <Link to="/portfolio" className="about-nav-link about-nav-link--primary">
-              Lihat Portofolio Karya →
+            <Link to="/portfolio" className="about-nav-link">
+              Portofolio Karya
+            </Link>
+            <Link to="/katalog" className="about-nav-link about-nav-link--primary">
+              Katalog Buku &amp; Anime →
+            </Link>
+            <Link to="/katalog/favorit" className="about-nav-link">
+              ★ Favorit &amp; Catatan
             </Link>
             <Link to="/tasks" className="about-nav-link">
               Aplikasi Tugas

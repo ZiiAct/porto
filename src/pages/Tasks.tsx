@@ -325,14 +325,17 @@ export default function Tasks() {
             </div>
 
             <div className="tasks-header__nav">
-              <a href="#aplikasi-tugas" className="tasks-nav-chip">
-                Aplikasi Tugas
-              </a>
-              <a href="#dokumentasi-teknis" className="tasks-nav-chip">
-                Dokumentasi Teknis
-              </a>
-              <Link to="/porto" className="tasks-nav-chip tasks-nav-chip--outline">
+              <Link to="/katalog" className="tasks-nav-chip">
+                Katalog Buku &amp; Anime →
+              </Link>
+              <Link to="/katalog/favorit" className="tasks-nav-chip">
+                ★ Favorit Katalog
+              </Link>
+              <Link to="/portfolio" className="tasks-nav-chip tasks-nav-chip--outline">
                 Lihat Portofolio
+              </Link>
+              <Link to="/about" className="tasks-nav-chip tasks-nav-chip--outline">
+                Profil
               </Link>
               <Link to="/" className="tasks-nav-chip tasks-nav-chip--outline">
                 ← Menu Utama
@@ -712,210 +715,6 @@ export default function Tasks() {
                 ))}
               </div>
             )}
-          </div>
-        </section>
-
-        {/* ── SECTION 2: DOKUMENTASI & ARSITEKTUR PENGEMBANGAN ── */}
-        <section id="dokumentasi-teknis" className="tasks-docs">
-          <div className="tasks-docs__header">
-            <span className="tasks-panel-header__num">
-              DOKUMENTASI &amp; ARSITEKTUR PENGEMBANGAN
-            </span>
-            <h2 className="tasks-docs__title">
-              Penjelasan Teknis Ekosistem Modern Web Development
-            </h2>
-            <p className="tasks-docs__lead">
-              Ringkasan arsitektur dan implementasi teknis penggunaan{' '}
-              <strong>Git &amp; GitHub</strong>, <strong>npm</strong>,{' '}
-              <strong>TypeScript</strong>, <strong>Vite</strong>,{' '}
-              <strong>Environment Variables</strong>, serta perbedaan peran{' '}
-              <strong>Compiler, Transpiler, dan Bundler</strong> pada proyek ini.
-            </p>
-          </div>
-
-          <div className="tasks-docs-grid">
-            {/* 1. GIT & GITHUB */}
-            <article className="doc-card">
-              <div className="doc-card__index">01 / VERSION CONTROL</div>
-              <h3 className="doc-card__title">Git &amp; GitHub Workflow</h3>
-              <p className="doc-card__text">
-                <strong>Git</strong> digunakan sebagai sistem kontrol versi terdistribusi untuk
-                mencatat riwayat perubahan kode secara terstruktur, sedangkan{' '}
-                <strong>GitHub</strong> menjadi repositori remote untuk kolaborasi dan deployment.
-              </p>
-              <ul className="doc-card__list">
-                <li>
-                  <strong>Commit &amp; Branching:</strong> Pengembangan dibagi ke dalam branch
-                  terpisah (misalnya <code>main</code>, <code>feature/typescript-task-app</code>,
-                  dan <code>feature/technical-docs</code>) dengan riwayat commit bertahap agar
-                  fitur baru tidak merusak kode produksi.
-                </li>
-                <li>
-                  <strong>Merge, Pull Request &amp; Conflict Resolution:</strong> Penggabungan
-                  branch dilakukan melalui <code>git merge</code> dan <em>Pull Request</em>. Jika
-                  dua branch mengubah baris yang sama, <em>merge conflict</em> diselesaikan dengan
-                  meninjau blok penanda <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> hingga{' '}
-                  <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>, memilih kode yang valid, lalu melakukan
-                  commit hasil resolusi.
-                </li>
-                <li>
-                  <strong>Peran <code>.gitignore</code>:</strong> Mencegah direktori berat seperti{' '}
-                  <code>node_modules/</code>, hasil build <code>dist/</code>, dan file konfigurasi
-                  lokal <code>.env</code> ikut terunggah ke repositori publik.
-                </li>
-              </ul>
-            </article>
-
-            {/* 2. NPM & SEMANTIC VERSIONING */}
-            <article className="doc-card">
-              <div className="doc-card__index">02 / PACKAGE MANAGEMENT</div>
-              <h3 className="doc-card__title">npm, package.json &amp; SemVer</h3>
-              <p className="doc-card__text">
-                <strong>npm (Node Package Manager)</strong> mengelola pustaka pihak ketiga dan
-                otomasi skrip proyek yang didefinisikan di dalam <code>package.json</code>.
-              </p>
-              <ul className="doc-card__list">
-                <li>
-                  <strong>npm Scripts:</strong> Menyediakan pintasan perintah standar seperti{' '}
-                  <code>npm run dev</code> (menjalankan server Vite), <code>npm run build</code>{' '}
-                  (membuat bundel produksi), dan <code>npx tsc --noEmit</code> (verifikasi tipe).
-                </li>
-                <li>
-                  <strong><code>dependencies</code> vs <code>devDependencies</code>:</strong>{' '}
-                  <code>dependencies</code> berisi paket yang wajib ada saat aplikasi berjalan di
-                  browser (seperti <code>react</code>, <code>react-dom</code>,{' '}
-                  <code>react-router-dom</code>, <code>framer-motion</code>). Sedangkan{' '}
-                  <code>devDependencies</code> hanya dibutuhkan pada tahap pengembangan dan proses
-                  build (seperti <code>typescript</code>, <code>vite</code>,{' '}
-                  <code>@types/react</code>).
-                </li>
-                <li>
-                  <strong>Semantic Versioning (SemVer):</strong> Menggunakan format{' '}
-                  <code>MAJOR.MINOR.PATCH</code> (contoh: <code>^19.2.8</code>). Simbol caret{' '}
-                  <code>^</code> mengizinkan pembaruan <em>MINOR</em> dan <em>PATCH</em> yang
-                  kompatibel tanpa merusak <em>MAJOR</em> version.
-                </li>
-              </ul>
-            </article>
-
-            {/* 3. TYPESCRIPT */}
-            <article className="doc-card">
-              <div className="doc-card__index">03 / STATIC TYPING</div>
-              <h3 className="doc-card__title">Implementasi Konsep TypeScript</h3>
-              <p className="doc-card__text">
-                <strong>TypeScript</strong> menambahkan sistem tipe statis di atas JavaScript
-                sehingga kesalahan struktur data dapat dideteksi sejak penulisan kode. Seluruh
-                konsep wajib telah diterapkan secara eksplisit di{' '}
-                <code>src/types/task.ts</code> dan <code>src/utils/storage.ts</code>:
-              </p>
-              <ul className="doc-card__list">
-                <li>
-                  <strong>Primitive Types:</strong> <code>string</code> (judul, mata kuliah),{' '}
-                  <code>number</code> (estimasi jam, timestamp), dan <code>boolean</code> (flag{' '}
-                  <code>isCompleted</code>).
-                </li>
-                <li>
-                  <strong>Array:</strong> Koleksi bertipe ketat seperti <code>Task[]</code> dan{' '}
-                  <code>string[]</code>.
-                </li>
-                <li>
-                  <strong>Interface:</strong> Kontrak struktur objek melalui{' '}
-                  <code>interface Task</code>, <code>interface TaskFormInput</code>, dan{' '}
-                  <code>interface TaskStats</code>.
-                </li>
-                <li>
-                  <strong>Type Alias &amp; Union Type:</strong> Membatasi nilai status dengan{' '}
-                  <code>type TaskStatus = &apos;Belum Selesai&apos; | &apos;Selesai&apos;</code>.
-                </li>
-                <li>
-                  <strong>Generics Sederhana:</strong> Fungsi reusable{' '}
-                  <code>saveToStorage&lt;T&gt;(key: string, data: T): boolean</code> dan{' '}
-                  <code>loadFromStorage&lt;T&gt;(key: string, fallback: T): T</code>.
-                </li>
-              </ul>
-            </article>
-
-            {/* 4. VITE */}
-            <article className="doc-card">
-              <div className="doc-card__index">04 / FRONTEND TOOLING</div>
-              <h3 className="doc-card__title">Arsitektur Vite Dev Server &amp; Build</h3>
-              <p className="doc-card__text">
-                <strong>Vite</strong> adalah build tool modern yang memisahkan proses pengembangan
-                berbasis <em>Native ES Modules (ESM)</em> dengan proses bundling produksi.
-              </p>
-              <ul className="doc-card__list">
-                <li>
-                  <strong>Instant Server Start &amp; HMR:</strong> Saat menjalankan{' '}
-                  <code>vite</code>, kode tidak perlu di-bundle seluruhnya terlebih dahulu. Browser
-                  meminta modul sesuai kebutuhan dan <em>Hot Module Replacement (HMR)</em>{' '}
-                  memperbarui komponen React secara instan ketika file <code>.tsx</code> disimpan.
-                </li>
-                <li>
-                  <strong>Optimized Production Build:</strong> Saat menjalankan{' '}
-                  <code>vite build</code>, seluruh aset dikompilasi, di-minify, dan dipecah menjadi
-                  chunk statis yang siap diunggah ke hosting website pribadi.
-                </li>
-              </ul>
-            </article>
-
-            {/* 5. ENVIRONMENT VARIABLES */}
-            <article className="doc-card">
-              <div className="doc-card__index">05 / CONFIGURATION &amp; SECURITY</div>
-              <h3 className="doc-card__title">Environment Variables (.env)</h3>
-              <p className="doc-card__text">
-                Konfigurasi aplikasi dipisahkan dari kode sumber menggunakan file{' '}
-                <code>.env</code> dan didokumentasikan melalui <code>.env.example</code>.
-              </p>
-              <ul className="doc-card__list">
-                <li>
-                  <strong>Prefix <code>VITE_</code>:</strong> Demi keamanan, Vite hanya mengekspos
-                  variabel berawalan <code>VITE_</code> ke kode client melalui{' '}
-                  <code>import.meta.env</code> (seperti <code>VITE_APP_NAME</code> dan{' '}
-                  <code>VITE_APP_VERSION</code> yang tampil di header halaman ini).
-                </li>
-                <li>
-                  <strong>Keamanan Kredensial Rahasia:</strong> Password database atau secret API
-                  key <em>tidak boleh</em> disimpan di kode frontend atau diunggah ke GitHub. File{' '}
-                  <code>.env</code> wajib didaftarkan ke dalam <code>.gitignore</code>, sedangkan
-                  tim pengembang cukup menyalin struktur key dari <code>.env.example</code>.
-                </li>
-              </ul>
-            </article>
-
-            {/* 6. COMPILER VS TRANSPILER VS BUNDLER */}
-            <article className="doc-card doc-card--highlight">
-              <div className="doc-card__index">06 / CORE ARCHITECTURE</div>
-              <h3 className="doc-card__title">
-                Peran Compiler, Transpiler, dan Bundler
-              </h3>
-              <p className="doc-card__text">
-                Dalam ekosistem <strong>TypeScript + Vite</strong>, ketiga kakas ini bekerja saling
-                melengkapi dengan tanggung jawab yang berbeda:
-              </p>
-              <ul className="doc-card__list">
-                <li>
-                  <strong>Compiler (<code>tsc</code> — TypeScript Compiler):</strong> Bertugas
-                  menganalisis seluruh pohon sintaks dan memverifikasi kecocokan tipe data antar
-                  file (<em>static type checking</em> melalui <code>npx tsc --noEmit</code>). Jika
-                  ada properti <code>Task</code> yang salah tipe, Compiler akan menghentikan proses
-                  dan melaporkan baris error secara akurat.
-                </li>
-                <li>
-                  <strong>Transpiler (esbuild / SWC di dalam Vite):</strong> Bertugas menerjemahkan
-                  kode dari satu bahasa/standar ke tingkat abstraksi yang setara—yakni mengubah
-                  sintaks TypeScript (<code>.ts</code>/<code>.tsx</code>) dan JSX menjadi JavaScript
-                  standar yang dimengerti browser dengan menghapus anotasi tipe (
-                  <em>type stripping</em>) secara sangat cepat.
-                </li>
-                <li>
-                  <strong>Bundler (Rollup / Rolldown pada <code>vite build</code>):</strong>{' '}
-                  Bertugas menggabungkan puluhan file modul JavaScript, dependensi npm, dan CSS
-                  menjadi paket file produksi (di folder <code>dist/</code>) lengkap dengan optimasi{' '}
-                  <em>Tree-Shaking</em> (membuang kode yang tidak terpakai),{' '}
-                  <em>Code-Splitting</em>, dan <em>Minification</em>.
-                </li>
-              </ul>
-            </article>
           </div>
         </section>
       </div>
