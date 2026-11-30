@@ -4,9 +4,10 @@
  * Komponen Reusable #1: MediaRenderer
  *
  * Menerapkan Conditional Rendering & Parser URL Otomatis untuk:
- * - youtube : Mengubah watch?v=ID&t=56s -> https://www.youtube.com/embed/ID
- *             (Jika isPreview=true, otomatis autoplay=1&mute=1 tanpa suara)
+ * - youtube : Mengubah watch?v=ID&t=56s -> https://www.youtube.com/embed/ID?start=56
+ *             (Menampilkan thumbnail video tanpa autoplay di kartu preview)
  * - drive   : Mengubah file/d/ID/view... -> https://drive.google.com/file/d/ID/preview
+ *             (Menampilkan thumbnail video tanpa autoplay di kartu preview)
  * - webp    : Menampilkan gambar <img> dengan loading="lazy" dan dukungan
  *             konversi otomatis ke format WebP via HTML5 <canvas>.
  * ============================================================================
@@ -22,18 +23,13 @@ export interface MediaRendererProps {
   title: string;
   className?: string;
   knownOriginalKB?: number;
-  /** Jika true, video diputar otomatis tanpa suara (muted preview) */
   isPreview?: boolean;
 }
 
 /**
  * Mengubah URL YouTube (watch?v=ID&t=56s atau youtu.be/ID) menjadi URL Embed.
- * Mendukung mode preview autoplay tanpa suara (autoplay=1&mute=1).
  */
-export function parseYouTubeEmbedUrl(
-  rawUrl: string,
-  isPreview: boolean = false
-): string {
+export function parseYouTubeEmbedUrl(rawUrl: string): string {
   try {
     const trimmed: string = rawUrl.trim();
     const url = new URL(trimmed);
@@ -63,28 +59,8 @@ export function parseYouTubeEmbedUrl(
       }
     }
 
-    const params = new URLSearchParams();
-    if (startSeconds > 0) {
-      params.set('start', String(startSeconds));
-    }
-
-    if (isPreview) {
-      params.set('autoplay', '1');
-      params.set('mute', '1');
-      params.set('controls', '0');
-      params.set('loop', '1');
-      params.set('playlist', videoId);
-      params.set('playsinline', '1');
-      params.set('modestbranding', '1');
-      params.set('rel', '0');
-    } else {
-      params.set('autoplay', '1');
-      params.set('rel', '0');
-    }
-
-    const queryString = params.toString();
-    return queryString
-      ? `https://www.youtube.com/embed/${videoId}?${queryString}`
+    return startSeconds > 0
+      ? `https://www.youtube.com/embed/${videoId}?start=${startSeconds}`
       : `https://www.youtube.com/embed/${videoId}`;
   } catch {
     return rawUrl;
@@ -94,10 +70,7 @@ export function parseYouTubeEmbedUrl(
 /**
  * Memeriksa apakah URL Google Drive adalah folder atau file, lalu mengembalikan URL preview.
  */
-export function parseGoogleDriveUrl(
-  rawUrl: string,
-  isPreview: boolean = false
-): {
+export function parseGoogleDriveUrl(rawUrl: string): {
   isFolder: boolean;
   embedUrl: string;
   originalUrl: string;
@@ -114,10 +87,9 @@ export function parseGoogleDriveUrl(
 
   const fileIdMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
   if (fileIdMatch && fileIdMatch[1]) {
-    const basePreview = `https://drive.google.com/file/d/${fileIdMatch[1]}/preview`;
     return {
       isFolder: false,
-      embedUrl: isPreview ? `${basePreview}?autoplay=1&mute=1` : basePreview,
+      embedUrl: `https://drive.google.com/file/d/${fileIdMatch[1]}/preview`,
       originalUrl: trimmed,
     };
   }
@@ -135,7 +107,6 @@ export default function MediaRenderer({
   title,
   className = '',
   knownOriginalKB = 600,
-  isPreview = false,
 }: MediaRendererProps) {
   const [webpSrc, setWebpSrc] = useState<string>(src);
 
@@ -165,7 +136,7 @@ export default function MediaRenderer({
 
   /* 1. Conditional Rendering: YOUTUBE */
   if (type === 'youtube') {
-    const embedUrl: string = parseYouTubeEmbedUrl(src, isPreview);
+    const embedUrl: string = parseYouTubeEmbedUrl(src);
     return (
       <div className={`media-renderer media-renderer--video ${className}`}>
         <div className="media-renderer__ratio">
@@ -183,7 +154,7 @@ export default function MediaRenderer({
 
   /* 2. Conditional Rendering: GOOGLE DRIVE */
   if (type === 'drive') {
-    const driveInfo = parseGoogleDriveUrl(src, isPreview);
+    const driveInfo = parseGoogleDriveUrl(src);
 
     if (driveInfo.isFolder) {
       return (
