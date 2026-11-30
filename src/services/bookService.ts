@@ -1,6 +1,11 @@
 /**
  * src/services/bookService.ts
- * Service pemanggilan Open Library API (https://openlibrary.org tanpa API key).
+ * ============================================================================
+ * Service Pemanggilan Open Library API (https://openlibrary.org tanpa API key)
+ * Dilengkapi dengan:
+ * - fetchWithTimeout (AbortController 8000ms) agar tidak pernah hang
+ * - Caching berlapis (In-Memory + sessionStorage) & In-Flight Request Deduplication
+ * ============================================================================
  */
 
 import {
@@ -9,8 +14,10 @@ import {
   CatalogSort,
   PaginatedCatalogResponse,
 } from '../types/catalog';
+import { fetchWithTimeout } from './animeService';
 
 const OPEN_LIBRARY_BASE = 'https://openlibrary.org';
+const SESSION_PREFIX = 'portoziyad_book_cache_v2_';
 
 interface OpenLibrarySearchDoc {
   key: string; // e.g. "/works/OL12345W"
@@ -33,8 +40,63 @@ interface OpenLibraryWorkRaw {
   first_publish_date?: string;
 }
 
-const bookCache = new Map<string, unknown>();
+const bookMemoryCache = new Map<string, unknown>();
 const bookSummaryLookup = new Map<string, CatalogItem>();
+const inFlightBookRequests = new Map<string, Promise<unknown>>();
+
+function getBookCache<T>(key: string): T | null {
+  if (bookMemoryCache.has(key)) {
+    return bookMemoryCache.get(key) as T;
+  }
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_PREFIX + key);
+    if (raw) {
+      const parsed = JSON.parse(raw) as T;
+      bookMemoryCache.set(key, parsed);
+      return parsed;
+    }
+  } catch {
+    // Abaikan jika sessionStorage tidak tersedia
+  }
+  return null;
+}
+
+function setBookCache<T>(key: string, data: T): void {
+  bookMemoryCache.set(key, data);
+  try {
+    window.sessionStorage.setItem(SESSION_PREFIX + key, JSON.stringify(data));
+  } catch {
+    // Abaikan jika sessionStorage penuh
+  }
+}
+
+async function withBookDeduplication<T>(
+  key: string,
+  fn: () => Promise<T>
+): Promise<T> {
+  const cached = getBookCache<T>(key);
+  if (cached !== null) {
+    return cached;
+  }
+
+  if (inFlightBookRequests.has(key)) {
+    return inFlightBookRequests.get(key) as Promise<T>;
+  }
+
+  const promise = fn()
+    .then((result) => {
+      setBookCache(key, result);
+      inFlightBookRequests.delete(key);
+      return result;
+    })
+    .catch((err) => {
+      inFlightBookRequests.delete(key);
+      throw err;
+    });
+
+  inFlightBookRequests.set(key, promise);
+  return promise;
+}
 
 /**
  * Membuat SVG placeholder cover yang rapi apabila buku tidak memiliki cover_i di Open Library.
@@ -93,9 +155,13 @@ function mapDocToCatalogItem(
     year: doc.first_publish_year || 'N/A',
     tags: subjects.length > 0 ? subjects : ['Literature', 'Book'],
     synopsis: `Karya literatur oleh ${author}${
-      doc.first_publish_year ? ` (terbit pertama tahun ${doc.first_publish_year})` : ''
+      doc.first_publish_year
+        ? ` (terbit pertama tahun ${doc.first_publish_year})`
+        : ''
     }${
-      doc.number_of_pages_median ? ` • sekitar ${doc.number_of_pages_median} halaman` : ''
+      doc.number_of_pages_median
+        ? ` • sekitar ${doc.number_of_pages_median} halaman`
+        : ''
     }.`,
     badgeText,
   };
@@ -112,69 +178,67 @@ export async function searchBooks(
   page: number = 1,
   sort: CatalogSort = 'popularity'
 ): Promise<PaginatedCatalogResponse> {
+  const safePage = Math.max(1, page);
   const effectiveQuery = query.trim() || 'subject:fiction';
-  const params = new URLSearchParams();
-  params.set('q', effectiveQuery);
-  params.set('page', String(Math.max(1, page)));
-  params.set('limit', '12');
-  params.set(
-    'fields',
-    'key,title,author_name,first_publish_year,cover_i,ratings_average,subject,edition_count,number_of_pages_median'
-  );
+  const cacheKey = `search_${effectiveQuery}_${safePage}_${sort}`;
 
-  if (sort === 'year') {
-    params.set('sort', 'new');
-  } else if (sort === 'score') {
-    params.set('sort', 'rating');
-  }
+  return withBookDeduplication<PaginatedCatalogResponse>(cacheKey, async () => {
+    const params = new URLSearchParams();
+    params.set('q', effectiveQuery);
+    params.set('page', String(safePage));
+    params.set('limit', '12');
+    params.set(
+      'fields',
+      'key,title,author_name,first_publish_year,cover_i,ratings_average,subject,edition_count,number_of_pages_median'
+    );
 
-  const endpoint = `${OPEN_LIBRARY_BASE}/search.json?${params.toString()}`;
+    if (sort === 'year') {
+      params.set('sort', 'new');
+    } else if (sort === 'score') {
+      params.set('sort', 'rating');
+    }
 
-  interface OpenLibrarySearchResponse {
-    numFound: number;
-    docs: OpenLibrarySearchDoc[];
-  }
+    const endpoint = `${OPEN_LIBRARY_BASE}/search.json?${params.toString()}`;
 
-  let data: OpenLibrarySearchResponse;
-  if (bookCache.has(endpoint)) {
-    data = bookCache.get(endpoint) as OpenLibrarySearchResponse;
-  } else {
-    const response = await fetch(endpoint);
+    interface OpenLibrarySearchResponse {
+      numFound: number;
+      docs: OpenLibrarySearchDoc[];
+    }
+
+    const response = await fetchWithTimeout(endpoint, {}, 8000);
     if (!response.ok) {
       throw new Error(
         `Gagal memuat data dari Open Library API (HTTP ${response.status}).`
       );
     }
-    data = (await response.json()) as OpenLibrarySearchResponse;
-    bookCache.set(endpoint, data);
-  }
 
-  const mapped = (data.docs || []).map((doc) => mapDocToCatalogItem(doc));
+    const data = (await response.json()) as OpenLibrarySearchResponse;
+    const mapped = (data.docs || []).map((doc) => mapDocToCatalogItem(doc));
 
-  // Client-side sorting refinement untuk halaman aktif
-  const sortedItems = [...mapped].sort((a, b) => {
-    if (sort === 'title') {
-      return a.title.localeCompare(b.title);
-    }
-    if (sort === 'score') {
-      return (b.score || 0) - (a.score || 0);
-    }
-    if (sort === 'year') {
-      return (Number(b.year) || 0) - (Number(a.year) || 0);
-    }
-    return 0;
+    const sortedItems = [...mapped].sort((a, b) => {
+      if (sort === 'title') {
+        return a.title.localeCompare(b.title);
+      }
+      if (sort === 'score') {
+        return (b.score || 0) - (a.score || 0);
+      }
+      if (sort === 'year') {
+        return (Number(b.year) || 0) - (Number(a.year) || 0);
+      }
+      return 0;
+    });
+
+    const totalItems = data.numFound || sortedItems.length;
+    const totalPages = Math.max(1, Math.min(100, Math.ceil(totalItems / 12)));
+
+    return {
+      items: sortedItems,
+      currentPage: safePage,
+      totalPages,
+      totalItems,
+      hasNextPage: safePage < totalPages,
+    };
   });
-
-  const totalItems = data.numFound || sortedItems.length;
-  const totalPages = Math.max(1, Math.min(100, Math.ceil(totalItems / 12)));
-
-  return {
-    items: sortedItems,
-    currentPage: page,
-    totalPages,
-    totalItems,
-    hasNextPage: page < totalPages,
-  };
 }
 
 /**
@@ -182,79 +246,79 @@ export async function searchBooks(
  */
 export async function getBookById(workId: string): Promise<CatalogDetail> {
   const cleanId = cleanWorkId(workId);
-  const endpoint = `${OPEN_LIBRARY_BASE}/works/${encodeURIComponent(cleanId)}.json`;
+  const cacheKey = `detail_${cleanId}`;
 
-  let raw: OpenLibraryWorkRaw;
-  if (bookCache.has(endpoint)) {
-    raw = bookCache.get(endpoint) as OpenLibraryWorkRaw;
-  } else {
-    const response = await fetch(endpoint);
+  return withBookDeduplication<CatalogDetail>(cacheKey, async () => {
+    const endpoint = `${OPEN_LIBRARY_BASE}/works/${encodeURIComponent(
+      cleanId
+    )}.json`;
+
+    const response = await fetchWithTimeout(endpoint, {}, 8000);
     if (!response.ok) {
       throw new Error(
         `Gagal memuat detail buku dari Open Library (HTTP ${response.status}).`
       );
     }
-    raw = (await response.json()) as OpenLibraryWorkRaw;
-    bookCache.set(endpoint, raw);
-  }
 
-  const cachedSummary = bookSummaryLookup.get(cleanId);
+    const raw = (await response.json()) as OpenLibraryWorkRaw;
+    const cachedSummary = bookSummaryLookup.get(cleanId);
 
-  const descriptionText =
-    typeof raw.description === 'string'
-      ? raw.description
-      : raw.description?.value ||
-        cachedSummary?.synopsis ||
-        'Deskripsi detail belum tersedia di arsip Open Library untuk edisi buku ini.';
+    const descriptionText =
+      typeof raw.description === 'string'
+        ? raw.description
+        : raw.description?.value ||
+          cachedSummary?.synopsis ||
+          'Deskripsi detail belum tersedia di arsip Open Library untuk edisi buku ini.';
 
-  const coverId = raw.covers && raw.covers.length > 0 ? raw.covers[0] : null;
-  const imageUrl = coverId
-    ? `https://covers.openlibrary.org/b/id/${coverId}-L.jpg`
-    : cachedSummary?.imageUrl ||
-      createFallbackBookCover(
-        raw.title || 'Book',
-        cachedSummary?.subtitle || 'Open Library'
-      );
+    const coverId = raw.covers && raw.covers.length > 0 ? raw.covers[0] : null;
+    const imageUrl = coverId
+      ? `https://covers.openlibrary.org/b/id/${coverId}-L.jpg`
+      : cachedSummary?.imageUrl ||
+        createFallbackBookCover(
+          raw.title || 'Book',
+          cachedSummary?.subtitle || 'Open Library'
+        );
 
-  const subjects = (raw.subjects || cachedSummary?.tags || ['Literature']).slice(
-    0,
-    8
-  );
+    const subjects = (
+      raw.subjects ||
+      cachedSummary?.tags || ['Literature']
+    ).slice(0, 8);
 
-  return {
-    id: cleanId,
-    type: 'book',
-    title: raw.title || cachedSummary?.title || 'Judul Buku',
-    subtitle: cachedSummary?.subtitle || 'Open Library Author',
-    imageUrl,
-    score: cachedSummary?.score ?? null,
-    year:
-      raw.first_publish_date ||
-      cachedSummary?.year ||
-      'Arsip Klasik / Modern',
-    tags: subjects,
-    synopsis: descriptionText,
-    fullSynopsis: descriptionText,
-    status: 'Published Work',
-    episodesOrPages: 'Buku / Literatur',
-    publisherOrStudio: cachedSummary?.subtitle || 'Open Library Works',
-    externalUrl: `https://openlibrary.org/works/${cleanId}`,
-    additionalInfo: [
-      { label: 'Open Library Work ID', value: cleanId },
-      {
-        label: 'Penulis',
-        value: cachedSummary?.subtitle || 'Tercatat di Open Library',
-      },
-      {
-        label: 'Tahun / Tanggal Terbit',
-        value: String(raw.first_publish_date || cachedSummary?.year || '-'),
-      },
-      {
-        label: 'Subjek / Kategori',
-        value: subjects.slice(0, 4).join(', ') || '-',
-      },
-    ],
-  };
+    return {
+      id: cleanId,
+      type: 'book',
+      title: raw.title || cachedSummary?.title || 'Judul Buku',
+      subtitle: cachedSummary?.subtitle || 'Open Library Author',
+      imageUrl,
+      score: cachedSummary?.score ?? null,
+      year:
+        raw.first_publish_date ||
+        cachedSummary?.year ||
+        'Arsip Klasik / Modern',
+      tags: subjects,
+      synopsis: descriptionText,
+      fullSynopsis: descriptionText,
+      status: 'Published Work',
+      episodesOrPages: 'Buku / Literatur',
+      publisherOrStudio: cachedSummary?.subtitle || 'Open Library Works',
+      externalUrl: `https://openlibrary.org/works/${cleanId}`,
+      additionalInfo: [
+        { label: 'Open Library Work ID', value: cleanId },
+        {
+          label: 'Penulis',
+          value: cachedSummary?.subtitle || 'Tercatat di Open Library',
+        },
+        {
+          label: 'Tahun / Tanggal Terbit',
+          value: String(raw.first_publish_date || cachedSummary?.year || '-'),
+        },
+        {
+          label: 'Subjek / Kategori',
+          value: subjects.slice(0, 4).join(', ') || '-',
+        },
+      ],
+    };
+  });
 }
 
 /**
@@ -266,80 +330,84 @@ export async function getBookById(workId: string): Promise<CatalogDetail> {
 export async function getFeaturedFavoriteBooks(): Promise<CatalogItem[]> {
   const FAVORITE_BOOK_QUERIES: {
     query: string;
+    fallbackId: string;
     fallbackTitle: string;
     fallbackAuthor: string;
     badge: string;
   }[] = [
     {
       query: 'Three Days of Happiness Sugaru Miaki',
+      fallbackId: 'OL20876419W',
       fallbackTitle: 'Three Days of Happiness',
       fallbackAuthor: 'Sugaru Miaki',
       badge: 'Buku Favorit #1 • Philosophical Fiction & Light Novel',
     },
     {
       query: 'Le Petit Prince Antoine de Saint-Exupery',
+      fallbackId: 'OL1095462W',
       fallbackTitle: 'Le Petit Prince',
       fallbackAuthor: 'Antoine de Saint-Exupéry',
       badge: 'Buku Favorit #2 • Classic Novella & Fable',
     },
     {
       query: 'Confessions Kanae Minato',
+      fallbackId: 'OL17352669W',
       fallbackTitle: 'Confessions (Kokuhaku)',
       fallbackAuthor: 'Kanae Minato',
       badge: 'Buku Favorit #3 • Psychological Mystery Thriller',
     },
   ];
 
-  interface OpenLibrarySearchResponse {
-    docs: OpenLibrarySearchDoc[];
-  }
+  const cacheKey = 'featured_favorite_books_3';
 
-  const results = await Promise.all(
-    FAVORITE_BOOK_QUERIES.map(async (target) => {
-      const params = new URLSearchParams({
-        q: target.query,
-        limit: '3',
-        fields:
-          'key,title,author_name,first_publish_year,cover_i,ratings_average,subject,number_of_pages_median',
-      });
-      const endpoint = `${OPEN_LIBRARY_BASE}/search.json?${params.toString()}`;
+  return withBookDeduplication<CatalogItem[]>(cacheKey, async () => {
+    interface OpenLibrarySearchResponse {
+      docs: OpenLibrarySearchDoc[];
+    }
 
-      let data: OpenLibrarySearchResponse;
-      if (bookCache.has(endpoint)) {
-        data = bookCache.get(endpoint) as OpenLibrarySearchResponse;
-      } else {
-        const res = await fetch(endpoint);
+    const settled = await Promise.allSettled(
+      FAVORITE_BOOK_QUERIES.map(async (target) => {
+        const params = new URLSearchParams({
+          q: target.query,
+          limit: '3',
+          fields:
+            'key,title,author_name,first_publish_year,cover_i,ratings_average,subject,number_of_pages_median',
+        });
+        const endpoint = `${OPEN_LIBRARY_BASE}/search.json?${params.toString()}`;
+
+        const res = await fetchWithTimeout(endpoint, {}, 8000);
         if (!res.ok) {
-          throw new Error(`Gagal memuat buku favorit: ${target.fallbackTitle}`);
+          throw new Error(`HTTP ${res.status}`);
         }
-        data = (await res.json()) as OpenLibrarySearchResponse;
-        bookCache.set(endpoint, data);
+        const data = (await res.json()) as OpenLibrarySearchResponse;
+        const bestDoc =
+          data.docs?.find((d) => d.cover_i) || data.docs?.[0];
+
+        if (bestDoc) {
+          return mapDocToCatalogItem(bestDoc, target.badge);
+        }
+
+        throw new Error('Doc not found');
+      })
+    );
+
+    return settled.map((result, idx) => {
+      if (result.status === 'fulfilled') {
+        return result.value;
       }
-
-      const bestDoc =
-        data.docs?.find((d) => d.cover_i) || data.docs?.[0];
-
-      if (bestDoc) {
-        return mapDocToCatalogItem(bestDoc, target.badge);
-      }
-
+      const fb = FAVORITE_BOOK_QUERIES[idx];
       return {
-        id: 'OL1568115W',
+        id: fb.fallbackId,
         type: 'book' as const,
-        title: target.fallbackTitle,
-        subtitle: target.fallbackAuthor,
-        imageUrl: createFallbackBookCover(
-          target.fallbackTitle,
-          target.fallbackAuthor
-        ),
+        title: fb.fallbackTitle,
+        subtitle: fb.fallbackAuthor,
+        imageUrl: createFallbackBookCover(fb.fallbackTitle, fb.fallbackAuthor),
         score: 9.0,
         year: '2013',
         tags: ['Fiction', 'Literature'],
-        synopsis: `Karya buku pilihan oleh ${target.fallbackAuthor}.`,
-        badgeText: target.badge,
+        synopsis: `Karya literatur pilihan oleh ${fb.fallbackAuthor}.`,
+        badgeText: fb.badge,
       };
-    })
-  );
-
-  return results;
+    });
+  });
 }

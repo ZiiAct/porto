@@ -1,10 +1,17 @@
 /**
  * src/hooks/useCatalogFetch.ts
  * Custom Hook untuk mengelola Server State (data, isLoading, error, refetch)
- * pada pemanggilan asynchronous API (Jikan API & Open Library API).
+ * Menggunakan useRef untuk menyimpan callback fetcher dan blok finally
+ * agar tidak pernah terjadi infinite re-fetch loop atau stuck loading.
  */
 
-import { useState, useEffect, useCallback, DependencyList } from 'react';
+import {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  DependencyList,
+} from 'react';
 
 export interface ServerState<T> {
   data: T | null;
@@ -22,32 +29,41 @@ export function useCatalogFetch<T>(
   const [error, setError] = useState<string | null>(null);
   const [reloadTrigger, setReloadTrigger] = useState<number>(0);
 
+  const fetcherRef = useRef<() => Promise<T>>(fetcher);
+  fetcherRef.current = fetcher;
+
   const refetch = useCallback(() => {
     setReloadTrigger((prev) => prev + 1);
   }, []);
 
   useEffect(() => {
     let isCancelled = false;
-    setIsLoading(true);
-    setError(null);
 
-    fetcher()
-      .then((result) => {
+    const executeFetch = async () => {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const result = await fetcherRef.current();
         if (!isCancelled) {
           setData(result);
-          setIsLoading(false);
         }
-      })
-      .catch((err: unknown) => {
+      } catch (err: unknown) {
         if (!isCancelled) {
           const message =
             err instanceof Error
               ? err.message
               : 'Terjadi kesalahan saat menghubungi server API.';
           setError(message);
+        }
+      } finally {
+        if (!isCancelled) {
           setIsLoading(false);
         }
-      });
+      }
+    };
+
+    executeFetch();
 
     return () => {
       isCancelled = true;

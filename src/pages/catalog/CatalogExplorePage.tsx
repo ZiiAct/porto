@@ -1,7 +1,8 @@
 /**
  * src/pages/catalog/CatalogExplorePage.tsx
  * Index Route (/katalog):
- * 1. Menampilkan Sorotan 3 Anime & 3 Buku Favorit Pilihan (live fetch dari API).
+ * 1. Menampilkan Sorotan 3 Anime & 3 Buku Favorit Pilihan dengan state loading
+ *    terpisah (non-blocking) antara Anime dan Buku.
  * 2. Menampilkan Katalog Interaktif Utama dengan Search, Filter, Sorting, dan
  *    Pagination yang tersinkronisasi penuh dengan URL State (useSearchParams).
  */
@@ -64,12 +65,10 @@ export default function CatalogExplorePage() {
   const [searchInput, setSearchInput] = useState<string>(queryParam);
   const debouncedQuery = useDebounce<string>(searchInput, 450);
 
-  // Sinkronkan searchInput jika URL berubah (misal tombol Back/Forward browser)
   useEffect(() => {
     setSearchInput(queryParam);
   }, [queryParam]);
 
-  // Update URL searchParams ketika nilai debouncedQuery berubah
   useEffect(() => {
     if (debouncedQuery.trim() === queryParam.trim()) return;
     const next = new URLSearchParams(searchParams);
@@ -82,19 +81,18 @@ export default function CatalogExplorePage() {
     setSearchParams(next, { replace: true });
   }, [debouncedQuery, queryParam, searchParams, setSearchParams]);
 
-  /* ── 3. SERVER STATE #1: Fetch 3 Anime & 3 Buku Favorit Pilihan ── */
-  const featuredState = useCatalogFetch<{
-    anime: CatalogItem[];
-    books: CatalogItem[];
-  }>(async () => {
-    const [animeList, bookList] = await Promise.all([
-      getFeaturedFavoriteAnime(),
-      getFeaturedFavoriteBooks(),
-    ]);
-    return { anime: animeList, books: bookList };
-  }, []);
+  /* ── 3. SERVER STATE TERPISAH: 3 Buku Favorit & 3 Anime Favorit ── */
+  const featuredBooksState = useCatalogFetch<CatalogItem[]>(
+    () => getFeaturedFavoriteBooks(),
+    []
+  );
 
-  /* ── 4. SERVER STATE #2: Fetch Katalog Utama sesuai URL State ── */
+  const featuredAnimeState = useCatalogFetch<CatalogItem[]>(
+    () => getFeaturedFavoriteAnime(),
+    []
+  );
+
+  /* ── 4. SERVER STATE KATALOG UTAMA ── */
   const catalogState = useCatalogFetch<PaginatedCatalogResponse>(async () => {
     if (activeType === 'anime') {
       return searchAnime(queryParam, currentPage, sortBy);
@@ -131,13 +129,43 @@ export default function CatalogExplorePage() {
     setSearchParams(next);
   };
 
-  /* Filter daftar item sorotan (3 Anime & 3 Buku Favorit) */
-  const featuredItems: CatalogItem[] = (() => {
-    if (!featuredState.data) return [];
-    if (featuredTab === 'anime') return featuredState.data.anime;
-    if (featuredTab === 'book') return featuredState.data.books;
-    return [...featuredState.data.anime, ...featuredState.data.books];
-  })();
+  /* Menentukan daftar item, loading, dan error sesuai tab sorotan yang aktif */
+  const animeItems = featuredAnimeState.data || [];
+  const bookItems = featuredBooksState.data || [];
+
+  const visibleFeaturedItems: CatalogItem[] =
+    featuredTab === 'anime'
+      ? animeItems
+      : featuredTab === 'book'
+      ? bookItems
+      : [...animeItems, ...bookItems];
+
+  const isFeaturedLoading: boolean =
+    featuredTab === 'anime'
+      ? featuredAnimeState.isLoading
+      : featuredTab === 'book'
+      ? featuredBooksState.isLoading
+      : featuredAnimeState.isLoading &&
+        featuredBooksState.isLoading &&
+        visibleFeaturedItems.length === 0;
+
+  const featuredError: string | null =
+    featuredTab === 'anime'
+      ? featuredAnimeState.error
+      : featuredTab === 'book'
+      ? featuredBooksState.error
+      : visibleFeaturedItems.length === 0
+      ? featuredAnimeState.error || featuredBooksState.error
+      : null;
+
+  const handleRetryFeatured = (): void => {
+    if (featuredTab === 'anime' || featuredAnimeState.error) {
+      featuredAnimeState.refetch();
+    }
+    if (featuredTab === 'book' || featuredBooksState.error) {
+      featuredBooksState.refetch();
+    }
+  };
 
   return (
     <div className="catalog-explore">
@@ -170,7 +198,7 @@ export default function CatalogExplorePage() {
               }`}
               onClick={() => setFeaturedTab('all')}
             >
-              Semua Pilihan (6)
+              Semua Pilihan ({animeItems.length + bookItems.length || 6})
             </button>
             <button
               type="button"
@@ -197,38 +225,36 @@ export default function CatalogExplorePage() {
           </div>
         </div>
 
-        {featuredState.isLoading && (
+        {isFeaturedLoading && (
           <StateFeedback
             variant="loading"
-            title="Memuat 3 Anime & 3 Buku Favorit Pilihan dari API..."
-            description="Mengambil data real-time dari Jikan API v4 dan Open Library API."
+            title="Memuat Koleksi Favorit Pilihan dari API..."
+            description="Mengambil data real-time dari Public API..."
           />
         )}
 
-        {!featuredState.isLoading && featuredState.error && (
+        {!isFeaturedLoading && featuredError && (
           <StateFeedback
             variant="error"
             title="Gagal memuat koleksi rekomendasi"
-            description={featuredState.error}
+            description={featuredError}
             actionLabel="Coba Lagi"
-            onAction={featuredState.refetch}
+            onAction={handleRetryFeatured}
           />
         )}
 
-        {!featuredState.isLoading &&
-          !featuredState.error &&
-          featuredItems.length > 0 && (
-            <div className="catalog-grid">
-              {featuredItems.map((item) => (
-                <CatalogCard
-                  key={`featured-${item.type}-${item.id}`}
-                  item={item}
-                  isFavorite={isFavorite(item.id, item.type)}
-                  onToggleFavorite={toggleFavorite}
-                />
-              ))}
-            </div>
-          )}
+        {visibleFeaturedItems.length > 0 && (
+          <div className="catalog-grid">
+            {visibleFeaturedItems.map((item) => (
+              <CatalogCard
+                key={`featured-${item.type}-${item.id}`}
+                item={item}
+                isFavorite={isFavorite(item.id, item.type)}
+                onToggleFavorite={toggleFavorite}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* ── SECTION 2: KATALOG INTERAKTIF UTAMA (SEARCH, FILTER, SORT, PAGINATION) ── */}
@@ -262,7 +288,7 @@ export default function CatalogExplorePage() {
         {catalogState.isLoading && (
           <StateFeedback
             variant="loading"
-            title={`Sedang mencari data ${
+            title={`Sedang memuat data ${
               activeType === 'anime' ? 'anime' : 'buku'
             }...`}
             description="Menghubungi endpoint API publik..."
