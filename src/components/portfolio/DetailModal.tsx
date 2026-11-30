@@ -2,8 +2,9 @@
  * src/components/portfolio/DetailModal.tsx
  * ============================================================================
  * Komponen Reusable #5: DetailModal
- * Menampilkan modal pratinjau penuh (video YouTube / Google Drive / gambar WebP)
- * beserta metadata teknologi dan tombol aksi ketika kartu karya diklik.
+ * Menampilkan overlay informasi lengkap karya (video player dengan kontrol
+ * penuh / gambar WebP ukuran penuh, judul, kategori, tahun, deskripsi,
+ * statistik kompresi WebP, serta daftar TechBadge) saat kartu karya diklik.
  * ============================================================================
  */
 
@@ -39,6 +40,17 @@ export default function DetailModal({
     return null;
   }
 
+  const compressionRatio: number | null =
+    project.originalSizeKB &&
+    project.compressedSizeKB &&
+    project.originalSizeKB > project.compressedSizeKB
+      ? Math.round(
+          ((project.originalSizeKB - project.compressedSizeKB) /
+            project.originalSizeKB) *
+            100
+        )
+      : null;
+
   return (
     <div
       className="detail-modal-backdrop"
@@ -47,10 +59,7 @@ export default function DetailModal({
       aria-modal="true"
       aria-label={`Detail karya: ${project.title}`}
     >
-      <div
-        className="detail-modal"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="detail-modal" onClick={(e) => e.stopPropagation()}>
         <header className="detail-modal__header">
           <div className="detail-modal__header-meta">
             <span className="detail-modal__cat">{project.category}</span>
@@ -76,6 +85,7 @@ export default function DetailModal({
             src={project.mediaSrc}
             title={project.title}
             knownOriginalKB={project.originalSizeKB}
+            isPreview={false}
           />
         </div>
 
@@ -83,11 +93,12 @@ export default function DetailModal({
           <h2 className="detail-modal__title">{project.title}</h2>
           <p className="detail-modal__desc">{project.description}</p>
 
-          {project.originalSizeKB && project.compressedSizeKB && (
+          {compressionRatio !== null && (
             <div className="detail-modal__webp-stats">
               <strong>Optimasi Format WebP (HTML5 Canvas):</strong> Ukuran asli{' '}
               <code>{project.originalSizeKB} KB</code> dikompresi menjadi{' '}
-              <code>{project.compressedSizeKB} KB</code>.
+              <code>{project.compressedSizeKB} KB</code> (Hemat{' '}
+              <strong>{compressionRatio}%</strong>).
             </div>
           )}
 
@@ -105,7 +116,7 @@ export default function DetailModal({
             >
               {project.isFeatured
                 ? '★ Hapus dari Unggulan'
-                : '☆ Jadikan Karya Unggulan'}
+                : '☆ Tambahkan ke Unggulan'}
             </button>
 
             {(project.externalUrl ||
@@ -117,7 +128,7 @@ export default function DetailModal({
                 rel="noopener noreferrer"
                 className="detail-modal__ext-btn"
               >
-                Buka Sumber Asli di Tab Baru ↗
+                Buka Media di Tab Baru ↗
               </a>
             )}
           </footer>

@@ -39,12 +39,9 @@ export interface NavItem {
 
 export type MediaType = 'webp' | 'youtube' | 'drive';
 
-export type PortfolioCategory =
-  | 'Web & Aplikasi'
-  | 'Video & AMV'
-  | 'UI/UX & Media';
+export type PortfolioCategory = 'Video & AMV' | 'Design';
 
-export type PortfolioFilter = 'Semua' | PortfolioCategory | 'Unggulan';
+export type PortfolioFilter = 'Semua' | 'Unggulan' | PortfolioCategory;
 
 export interface ProjectItem {
   id: string;

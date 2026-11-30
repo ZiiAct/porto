@@ -2,12 +2,9 @@
  * src/utils/portfolioData.ts
  * ============================================================================
  * Data Awal Karya Portofolio Nyata (Ziyadul Quwwah Ahmad Yasin - 1247050053)
- * Mencakup:
- * 1. Proyek Video YouTube (watch?v=V6phH_k72S0&t=56s)
- * 2. Tiga Proyek Video Google Drive
- * 3. Sepuluh Karya Desain Grafis, UI/UX, dan Fotografi dari src/assets/
- *    yang otomatis dikompresi ke format WebP.
- * 4. Proyek Aplikasi Web Manajemen Tugas Kuliah (TypeScript + Vite)
+ * Kategori:
+ * - 'Video & AMV' (YouTube & Google Drive)
+ * - 'Design' (10 Karya Desain Grafis, Poster, & Visual dari src/assets/ dalam format WebP)
  * ============================================================================
  */
 
@@ -18,25 +15,24 @@ import arb2Img from '../assets/ARB2.png';
 import artboard7Img from '../assets/Artboard 7@4x.png';
 import frame1Img from '../assets/Frame 1.png';
 import kemerdekaanImg from '../assets/hari kemerdekaan.png';
-import heroImg from '../assets/hero.png';
 import photoNightImg from '../assets/IMG_20220202_214728.jpg';
 import oprekImg from '../assets/ini oprek.png';
 import itFairImg from '../assets/IT fair Nametag.png';
 import omybImg from '../assets/OMYB9R1.png';
 import twibonSaintekImg from '../assets/twibon saintek n mapping.png';
 
-export const PORTFOLIO_STORAGE_KEY = 'portoziyad_portfolio_items_v2';
+export const PORTFOLIO_STORAGE_KEY = 'portoziyad_portfolio_items_v3';
 
 export const INITIAL_PORTFOLIO_PROJECTS: ProjectItem[] = [
   {
     id: 'proj-yt-amv-1',
-    title: 'AMV & Audio-Visual Rhythm Editing Showcase',
+    title: 'Pelatihan Dasar Organisasi (PDO) MONITOR 2026 — Video Showcase',
     category: 'Video & AMV',
     mediaType: 'youtube',
     mediaSrc: 'https://www.youtube.com/watch?v=V6phH_k72S0&t=56s',
     description:
-      'Karya penyuntingan video (AMV) dengan sinkronisasi ritme audio, transisi dinamis, dan komposisi visual sinematik yang dimulai pada detik ke-56.',
-    technologies: ['AMV Editing', 'Visual Pacing', 'Color Grading', 'Audio Sync'],
+      'Karya dokumentasi dan penyuntingan video dengan sinkronisasi audio, transisi dinamis, serta komposisi visual sinematik yang dimulai pada detik ke-56.',
+    technologies: ['Video Editing', 'Visual Pacing', 'Color Grading', 'Audio Sync'],
     year: '2026',
     isFeatured: true,
     externalUrl: 'https://www.youtube.com/watch?v=V6phH_k72S0&t=56s',
@@ -89,7 +85,7 @@ export const INITIAL_PORTFOLIO_PROJECTS: ProjectItem[] = [
   {
     id: 'proj-webp-walkman',
     title: '90s Walkman Retro Promotional Poster Design',
-    category: 'UI/UX & Media',
+    category: 'Design',
     mediaType: 'webp',
     mediaSrc: walkmanImg,
     description:
@@ -103,7 +99,7 @@ export const INITIAL_PORTFOLIO_PROJECTS: ProjectItem[] = [
   {
     id: 'proj-webp-twibbon-saintek',
     title: 'Twibbon & Visual Mapping Fakultas Sains dan Teknologi',
-    category: 'UI/UX & Media',
+    category: 'Design',
     mediaType: 'webp',
     mediaSrc: twibonSaintekImg,
     description:
@@ -117,7 +113,7 @@ export const INITIAL_PORTFOLIO_PROJECTS: ProjectItem[] = [
   {
     id: 'proj-webp-frame1',
     title: 'UI/UX Design Frame & Visual Interface Exploration',
-    category: 'UI/UX & Media',
+    category: 'Design',
     mediaType: 'webp',
     mediaSrc: frame1Img,
     description:
@@ -131,7 +127,7 @@ export const INITIAL_PORTFOLIO_PROJECTS: ProjectItem[] = [
   {
     id: 'proj-webp-kemerdekaan',
     title: 'Poster Kampanye Hari Kemerdekaan RI — Kominfo DEMA FST',
-    category: 'UI/UX & Media',
+    category: 'Design',
     mediaType: 'webp',
     mediaSrc: kemerdekaanImg,
     description:
@@ -145,7 +141,7 @@ export const INITIAL_PORTFOLIO_PROJECTS: ProjectItem[] = [
   {
     id: 'proj-webp-oprek',
     title: 'Visual Campaign Open Recruitment Organisasi Mahasiswa',
-    category: 'UI/UX & Media',
+    category: 'Design',
     mediaType: 'webp',
     mediaSrc: oprekImg,
     description:
@@ -159,7 +155,7 @@ export const INITIAL_PORTFOLIO_PROJECTS: ProjectItem[] = [
   {
     id: 'proj-webp-itfair',
     title: 'Desain ID Card & Nametag Event IT Fair',
-    category: 'UI/UX & Media',
+    category: 'Design',
     mediaType: 'webp',
     mediaSrc: itFairImg,
     description:
@@ -173,7 +169,7 @@ export const INITIAL_PORTFOLIO_PROJECTS: ProjectItem[] = [
   {
     id: 'proj-webp-arb2',
     title: 'ARB2 Visual Graphic Composition & Digital Artwork',
-    category: 'UI/UX & Media',
+    category: 'Design',
     mediaType: 'webp',
     mediaSrc: arb2Img,
     description:
@@ -187,7 +183,7 @@ export const INITIAL_PORTFOLIO_PROJECTS: ProjectItem[] = [
   {
     id: 'proj-webp-artboard7',
     title: 'Artboard 7@4x High-DPI Editorial Layout',
-    category: 'UI/UX & Media',
+    category: 'Design',
     mediaType: 'webp',
     mediaSrc: artboard7Img,
     description:
@@ -201,7 +197,7 @@ export const INITIAL_PORTFOLIO_PROJECTS: ProjectItem[] = [
   {
     id: 'proj-webp-omyb',
     title: 'Digital Illustration & Mockup Visual Exploration (OMYB9R1)',
-    category: 'UI/UX & Media',
+    category: 'Design',
     mediaType: 'webp',
     mediaSrc: omybImg,
     description:
@@ -215,7 +211,7 @@ export const INITIAL_PORTFOLIO_PROJECTS: ProjectItem[] = [
   {
     id: 'proj-webp-photography',
     title: 'Atmospheric Photography & Color Grading Study',
-    category: 'UI/UX & Media',
+    category: 'Design',
     mediaType: 'webp',
     mediaSrc: photoNightImg,
     description:
@@ -225,20 +221,5 @@ export const INITIAL_PORTFOLIO_PROJECTS: ProjectItem[] = [
     isFeatured: false,
     originalSizeKB: 6105,
     compressedSizeKB: 136,
-  },
-  {
-    id: 'proj-web-taskapp',
-    title: 'Sistem Manajemen Tugas Kuliah (React 19 + TypeScript + Vite)',
-    category: 'Web & Aplikasi',
-    mediaType: 'webp',
-    mediaSrc: heroImg,
-    description:
-      'Aplikasi web pengelolaan daftar tugas kuliah dengan fitur CRUD lengkap, filter status, penyimpanan localStorage berbasis Generics <T>, serta konfigurasi Environment Variables (.env).',
-    technologies: ['React 19', 'TypeScript', 'Vite', 'Generics <T>', 'LocalStorage'],
-    year: '2026',
-    isFeatured: true,
-    externalUrl: '/tasks',
-    originalSizeKB: 13,
-    compressedSizeKB: 8,
   },
 ];

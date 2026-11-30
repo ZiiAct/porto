@@ -43,8 +43,7 @@ const FILTER_OPTIONS: PortfolioFilter[] = [
   'Semua',
   'Unggulan',
   'Video & AMV',
-  'UI/UX & Media',
-  'Web & Aplikasi',
+  'Design',
 ];
 
 export default function Portfolio() {
@@ -63,12 +62,12 @@ export default function Portfolio() {
   /* ── 3. STATE: Form Tambah Karya & Kompresi WebP Otomatis (Fitur Interaktif 2) ── */
   const [showAddForm, setShowAddForm] = useState<boolean>(false);
   const [title, setTitle] = useState<string>('');
-  const [category, setCategory] = useState<PortfolioCategory>('UI/UX & Media');
+  const [category, setCategory] = useState<PortfolioCategory>('Design');
   const [mediaType, setMediaType] = useState<MediaType>('webp');
   const [mediaSrc, setMediaSrc] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [techInput, setTechInput] = useState<string>(
-    'React, TypeScript, WebP Optimization'
+    'Graphic Design, Visual Layout, WebP Optimization'
   );
   const [year, setYear] = useState<string>('2026');
   const [isFeatured, setIsFeatured] = useState<boolean>(true);
@@ -81,7 +80,7 @@ export default function Portfolio() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null
   );
-  const [showReactDocs, setShowReactDocs] = useState<boolean>(true);
+  const [showReactDocs, setShowReactDocs] = useState<boolean>(false);
 
   /* Simpan perubahan daftar proyek ke localStorage */
   useEffect(() => {
@@ -93,12 +92,9 @@ export default function Portfolio() {
     const counts: Record<PortfolioFilter, number> = {
       Semua: projects.length,
       Unggulan: projects.filter((p) => p.isFeatured).length,
-      'Web & Aplikasi': projects.filter((p) => p.category === 'Web & Aplikasi')
-        .length,
       'Video & AMV': projects.filter((p) => p.category === 'Video & AMV')
         .length,
-      'UI/UX & Media': projects.filter((p) => p.category === 'UI/UX & Media')
-        .length,
+      Design: projects.filter((p) => p.category === 'Design').length,
     };
     return counts;
   }, [projects]);
@@ -189,7 +185,7 @@ export default function Portfolio() {
         description.trim() ||
         'Karya portofolio yang ditambahkan melalui form interaktif React.',
       technologies:
-        parsedTechs.length > 0 ? parsedTechs : ['React', 'TypeScript', 'WebP'],
+        parsedTechs.length > 0 ? parsedTechs : ['Design', 'WebP'],
       year: year.trim() || '2026',
       isFeatured,
       externalUrl: mediaType !== 'webp' ? mediaSrc.trim() : undefined,
@@ -205,7 +201,7 @@ export default function Portfolio() {
     setFormNotice(`Karya "${newProject.title}" berhasil ditambahkan ke portofolio!`);
   };
 
-  /* Event Handler: Toggle status Unggulan pada kartu */
+  /* Event Handler: Toggle status Unggulan pada kartu (klik bintang di pojok atas) */
   const handleToggleFeatured = (id: string): void => {
     setProjects((prev) =>
       prev.map((item) =>
@@ -217,22 +213,6 @@ export default function Portfolio() {
         ? { ...prev, isFeatured: !prev.isFeatured }
         : prev
     );
-  };
-
-  /* Event Handler: Hapus karya dari daftar */
-  const handleDeleteProject = (id: string): void => {
-    setProjects((prev) => prev.filter((item) => item.id !== id));
-    if (selectedProject?.id === id) {
-      setSelectedProject(null);
-    }
-  };
-
-  /* Event Handler: Reset daftar karya ke data awal */
-  const handleResetDefault = (): void => {
-    setProjects(INITIAL_PORTFOLIO_PROJECTS);
-    setActiveFilter('Semua');
-    setSearchQuery('');
-    setFormNotice('Daftar karya berhasil dikembalikan ke data default.');
   };
 
   return (
@@ -268,10 +248,9 @@ export default function Portfolio() {
               Portofolio Karya &amp; Eksplorasi Media Kreatif
             </h1>
             <p className="porto-hero__subtitle">
-              Menampilkan karya <strong>Video &amp; AMV (YouTube &amp; Google Drive)</strong>,{' '}
-              <strong>Desain Grafis &amp; UI/UX</strong> yang dioptimasi otomatis ke format{' '}
-              <code>.webp</code> menggunakan HTML5 Canvas, serta aplikasi web berbasis
-              komponen React reusable.
+              Klik pada karya untuk melihat overlay informasi lengkap, atau klik ikon{' '}
+              <strong>★</strong> di pojok kanan atas media untuk menandai karya{' '}
+              <strong>Unggulan</strong>.
             </p>
           </div>
 
@@ -297,14 +276,6 @@ export default function Portfolio() {
               {showReactDocs
                 ? 'Sembunyikan Dokumentasi Komponen React'
                 : '📖 Lihat Dokumentasi Arsitektur React'}
-            </button>
-
-            <button
-              type="button"
-              className="porto-cta-btn porto-cta-btn--ghost"
-              onClick={handleResetDefault}
-            >
-              ↺ Reset Karya Default ({INITIAL_PORTFOLIO_PROJECTS.length})
             </button>
           </div>
         </header>
@@ -364,9 +335,8 @@ export default function Portfolio() {
                       setCategory(e.target.value as PortfolioCategory)
                     }
                   >
-                    <option value="UI/UX & Media">UI/UX &amp; Media</option>
+                    <option value="Design">Design</option>
                     <option value="Video & AMV">Video &amp; AMV</option>
-                    <option value="Web & Aplikasi">Web &amp; Aplikasi</option>
                   </select>
                 </div>
 
@@ -536,7 +506,7 @@ export default function Portfolio() {
           <div className="porto-search-box">
             <input
               type="search"
-              placeholder="Cari judul karya, teknologi, atau kategori..."
+              placeholder="Cari karya desain atau video..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Cari karya portofolio"
@@ -544,7 +514,7 @@ export default function Portfolio() {
           </div>
         </section>
 
-        {/* ── LIST RENDERING: DAFTAR KARTU KARYA (ProjectCard) ── */}
+        {/* ── LIST RENDERING: DAFTAR KARTU KARYA (Thin-Bezel Media Preview) ── */}
         <section className="porto-gallery-section" aria-label="Galeri Karya">
           {filteredProjects.length === 0 ? (
             <div className="porto-empty-state">
@@ -571,7 +541,6 @@ export default function Portfolio() {
                   project={project}
                   onSelect={(item) => setSelectedProject(item)}
                   onToggleFeatured={handleToggleFeatured}
-                  onDelete={handleDeleteProject}
                 />
               ))}
             </div>
@@ -606,27 +575,26 @@ export default function Portfolio() {
                 <ul>
                   <li>
                     <code>MediaRenderer.tsx</code>: Merender media secara kondisional
-                    (mengubah URL YouTube <code>watch?v=ID&amp;t=56s</code> menjadi
-                    iframe <code>embed/ID?start=56</code>, mengubah link Google Drive
-                    menjadi iframe <code>/preview</code>, serta mengonversi gambar
-                    lokal ke format <code>.webp</code>).
+                    (video YouTube &amp; Google Drive dengan preview autoplay tanpa
+                    suara, serta gambar lokal yang dikonversi otomatis ke format{' '}
+                    <code>.webp</code>).
                   </li>
                   <li>
                     <code>TechBadge.tsx</code>: Komponen chip reusable untuk
                     menampilkan tag keahlian dan badge status <em>Unggulan</em>.
                   </li>
                   <li>
-                    <code>FilterPill.tsx</code>: Komponen tombol filter kategori
-                    lengkap dengan counter jumlah karya dan state aktif.
+                    <code>FilterPill.tsx</code>: Komponen tombol filter kategori (
+                    <code>Semua</code>, <code>Unggulan</code>,{' '}
+                    <code>Video &amp; AMV</code>, <code>Design</code>).
                   </li>
                   <li>
-                    <code>ProjectCard.tsx</code>: Komponen kartu karya yang
-                    mengomposisikan <code>MediaRenderer</code> dan{' '}
-                    <code>TechBadge</code>.
+                    <code>ProjectCard.tsx</code>: Kartu karya minimalis ber-bezel
+                    tipis dengan tombol bintang Unggulan di pojok atas media.
                   </li>
                   <li>
-                    <code>DetailModal.tsx</code>: Komponen dialog pratinjau penuh
-                    saat kartu karya diklik.
+                    <code>DetailModal.tsx</code>: Overlay informasi lengkap dan
+                    pemutar media ukuran penuh saat kartu diklik.
                   </li>
                 </ul>
               </article>
@@ -648,8 +616,7 @@ export default function Portfolio() {
                   <li>
                     <strong>Callback Props:</strong> Mengirimkan fungsi komunikasi
                     anak-ke-induk seperti <code>onSelect</code>,{' '}
-                    <code>onToggleFeatured</code>, <code>onDelete</code>, dan{' '}
-                    <code>onClose</code>.
+                    <code>onToggleFeatured</code>, dan <code>onClose</code>.
                   </li>
                 </ul>
               </article>
@@ -674,7 +641,7 @@ export default function Portfolio() {
                   </li>
                   <li>
                     <code>selectedProject</code> &amp; <code>showReactDocs</code>:
-                    Mengontrol visibilitas <code>DetailModal</code> dan panel
+                    Mengontrol visibilitas overlay <code>DetailModal</code> dan panel
                     dokumentasi arsitektur ini.
                   </li>
                 </ul>
@@ -687,22 +654,20 @@ export default function Portfolio() {
                 <h3>Interaktivitas &amp; Efisiensi DOM</h3>
                 <ul>
                   <li>
-                    <strong>Event Handling:</strong> Menangani event{' '}
-                    <code>onClick</code> pada filter dan kartu,{' '}
-                    <code>onChange</code> pada input file kompresor WebP (
-                    <code>compressImageToWebP</code>), serta <code>onSubmit</code>{' '}
-                    pada form tambah karya.
+                    <strong>Event Handling:</strong> Menangani klik pada bintang
+                    unggulan di pojok media, klik kartu untuk membuka overlay detail,
+                    serta unggah file kompresor WebP (<code>compressImageToWebP</code>
+                    ).
                   </li>
                   <li>
                     <strong>Conditional Rendering:</strong> Merender{' '}
                     <code>&lt;iframe&gt;</code> vs <code>&lt;img&gt;</code> sesuai
-                    tipe media, pesan <em>empty-state</em> saat hasil pencarian
-                    kosong, serta modal pratinjau.
+                    tipe media, pesan <em>empty-state</em>, serta overlay modal.
                   </li>
                   <li>
-                    <strong>List Rendering:</strong> Merender koleksi kategori,
-                    kartu proyek, dan daftar teknologi menggunakan{' '}
-                    <code>.map()</code> dengan prop <code>key</code> unik.
+                    <strong>List Rendering:</strong> Merender koleksi filter, kartu
+                    karya, dan daftar teknologi menggunakan <code>.map()</code> dengan
+                    prop <code>key</code> unik.
                   </li>
                 </ul>
               </article>
@@ -711,7 +676,7 @@ export default function Portfolio() {
         )}
       </div>
 
-      {/* ── MODAL DETAIL KARYA (Reusable Component #5) ── */}
+      {/* ── MODAL OVERLAY INFORMASI LENGKAP KARYA (Reusable Component #5) ── */}
       <DetailModal
         project={selectedProject}
         onClose={() => setSelectedProject(null)}

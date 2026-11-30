@@ -4,9 +4,9 @@
  * Komponen Reusable #1: MediaRenderer
  *
  * Menerapkan Conditional Rendering & Parser URL Otomatis untuk:
- * - youtube : Mengubah watch?v=ID&t=56s -> https://www.youtube.com/embed/ID?start=56
+ * - youtube : Mengubah watch?v=ID&t=56s -> https://www.youtube.com/embed/ID
+ *             (Jika isPreview=true, otomatis autoplay=1&mute=1 tanpa suara)
  * - drive   : Mengubah file/d/ID/view... -> https://drive.google.com/file/d/ID/preview
- *             (atau menampilkan tombol buka folder jika link berupa /folders/...)
  * - webp    : Menampilkan gambar <img> dengan loading="lazy" dan dukungan
  *             konversi otomatis ke format WebP via HTML5 <canvas>.
  * ============================================================================
@@ -22,23 +22,30 @@ export interface MediaRendererProps {
   title: string;
   className?: string;
   knownOriginalKB?: number;
+  /** Jika true, video diputar otomatis tanpa suara (muted preview) */
+  isPreview?: boolean;
 }
 
 /**
  * Mengubah URL YouTube (watch?v=ID&t=56s atau youtu.be/ID) menjadi URL Embed.
+ * Mendukung mode preview autoplay tanpa suara (autoplay=1&mute=1).
  */
-export function parseYouTubeEmbedUrl(rawUrl: string): string {
+export function parseYouTubeEmbedUrl(
+  rawUrl: string,
+  isPreview: boolean = false
+): string {
   try {
     const trimmed: string = rawUrl.trim();
-    if (trimmed.includes('youtube.com/embed/')) {
-      return trimmed;
-    }
-
     const url = new URL(trimmed);
     let videoId: string | null = url.searchParams.get('v');
 
     if (!videoId && url.hostname.includes('youtu.be')) {
       videoId = url.pathname.replace('/', '');
+    }
+
+    if (!videoId && trimmed.includes('youtube.com/embed/')) {
+      const parts = url.pathname.split('/embed/');
+      videoId = parts[1] || null;
     }
 
     if (!videoId) {
@@ -56,8 +63,28 @@ export function parseYouTubeEmbedUrl(rawUrl: string): string {
       }
     }
 
-    return startSeconds > 0
-      ? `https://www.youtube.com/embed/${videoId}?start=${startSeconds}`
+    const params = new URLSearchParams();
+    if (startSeconds > 0) {
+      params.set('start', String(startSeconds));
+    }
+
+    if (isPreview) {
+      params.set('autoplay', '1');
+      params.set('mute', '1');
+      params.set('controls', '0');
+      params.set('loop', '1');
+      params.set('playlist', videoId);
+      params.set('playsinline', '1');
+      params.set('modestbranding', '1');
+      params.set('rel', '0');
+    } else {
+      params.set('autoplay', '1');
+      params.set('rel', '0');
+    }
+
+    const queryString = params.toString();
+    return queryString
+      ? `https://www.youtube.com/embed/${videoId}?${queryString}`
       : `https://www.youtube.com/embed/${videoId}`;
   } catch {
     return rawUrl;
@@ -67,7 +94,10 @@ export function parseYouTubeEmbedUrl(rawUrl: string): string {
 /**
  * Memeriksa apakah URL Google Drive adalah folder atau file, lalu mengembalikan URL preview.
  */
-export function parseGoogleDriveUrl(rawUrl: string): {
+export function parseGoogleDriveUrl(
+  rawUrl: string,
+  isPreview: boolean = false
+): {
   isFolder: boolean;
   embedUrl: string;
   originalUrl: string;
@@ -84,9 +114,10 @@ export function parseGoogleDriveUrl(rawUrl: string): {
 
   const fileIdMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
   if (fileIdMatch && fileIdMatch[1]) {
+    const basePreview = `https://drive.google.com/file/d/${fileIdMatch[1]}/preview`;
     return {
       isFolder: false,
-      embedUrl: `https://drive.google.com/file/d/${fileIdMatch[1]}/preview`,
+      embedUrl: isPreview ? `${basePreview}?autoplay=1&mute=1` : basePreview,
       originalUrl: trimmed,
     };
   }
@@ -104,9 +135,9 @@ export default function MediaRenderer({
   title,
   className = '',
   knownOriginalKB = 600,
+  isPreview = false,
 }: MediaRendererProps) {
   const [webpSrc, setWebpSrc] = useState<string>(src);
-  const [webpBadge, setWebpBadge] = useState<string | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -114,24 +145,11 @@ export default function MediaRenderer({
     if (type === 'webp') {
       if (src.startsWith('data:image/webp')) {
         setWebpSrc(src);
-        setWebpBadge('WebP Terkompresi');
       } else {
-        // Konversi otomatis aset .png / .jpg ke format .webp di browser via HTML5 Canvas
-        compressAssetUrlToWebP(src, knownOriginalKB, 0.8, 1200)
+        compressAssetUrlToWebP(src, knownOriginalKB, 0.82, 1200)
           .then((res) => {
             if (!isMounted) return;
             setWebpSrc(res.webpDataUrl);
-            const savedPercent: number = Math.max(
-              1,
-              Math.round(
-                ((res.originalSizeKB - res.compressedSizeKB) /
-                  res.originalSizeKB) *
-                  100
-              )
-            );
-            setWebpBadge(
-              `WebP • ${res.compressedSizeKB} KB (-${savedPercent}%)`
-            );
           })
           .catch(() => {
             if (!isMounted) return;
@@ -147,7 +165,7 @@ export default function MediaRenderer({
 
   /* 1. Conditional Rendering: YOUTUBE */
   if (type === 'youtube') {
-    const embedUrl: string = parseYouTubeEmbedUrl(src);
+    const embedUrl: string = parseYouTubeEmbedUrl(src, isPreview);
     return (
       <div className={`media-renderer media-renderer--video ${className}`}>
         <div className="media-renderer__ratio">
@@ -165,7 +183,7 @@ export default function MediaRenderer({
 
   /* 2. Conditional Rendering: GOOGLE DRIVE */
   if (type === 'drive') {
-    const driveInfo = parseGoogleDriveUrl(src);
+    const driveInfo = parseGoogleDriveUrl(src, isPreview);
 
     if (driveInfo.isFolder) {
       return (
@@ -214,9 +232,6 @@ export default function MediaRenderer({
         loading="lazy"
         className="media-renderer__img"
       />
-      {webpBadge && (
-        <span className="media-renderer__webp-pill">{webpBadge}</span>
-      )}
     </div>
   );
 }
