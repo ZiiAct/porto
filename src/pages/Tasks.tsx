@@ -578,9 +578,11 @@ export default function Tasks() {
           <div className="tasks-list-panel">
             <div className="tasks-list-toolbar">
               <div className="tasks-panel-header">
-                <span className="tasks-panel-header__num">DAFTAR TUGAS</span>
+                <span className="tasks-panel-header__num">
+                  FILTER AKTIF: {statusFilter.toUpperCase()} • PROGRESS {stats.completionRate}%
+                </span>
                 <h2 className="tasks-panel-header__title">
-                  Daftar Tugas Kuliah ({filteredTasks.length})
+                  Manajemen Jadwal &amp; Tugas Kuliah ({filteredTasks.length} Item)
                 </h2>
               </div>
 
