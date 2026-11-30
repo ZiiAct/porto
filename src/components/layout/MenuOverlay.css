@@ -98,7 +98,7 @@
 
 .menu-nav-item__title {
   font-family: var(--font-serif);
-  font-size: clamp(56px, 8vw, 120px);
+  font-size: clamp(42px, 6.2vw, 96px);
   font-weight: 700;
   color: var(--text-light);
   line-height: 0.95;

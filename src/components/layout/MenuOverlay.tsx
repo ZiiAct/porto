@@ -1,22 +1,29 @@
 /**
- * MenuOverlay.jsx
- * Fullscreen dark navigation overlay.
- * Inspired by mariavasilyeva.com menu.
+ * MenuOverlay.tsx
+ * Fullscreen dark navigation overlay (TypeScript).
  */
 
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, Variants } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { NavItem } from '../../types/portfolio';
 import './MenuOverlay.css';
 
-const NAV_ITEMS = [
-  { num: '01', title: 'Home',    tag: 'Start here',  path: '/' },
-  { num: '02', title: 'Work',    tag: 'Projects',    path: '/work' },
-  { num: '03', title: 'About',   tag: 'Who I am',    path: '/about' },
-  { num: '04', title: 'Contact', tag: 'Get in touch', path: '/contact' },
+const NAV_ITEMS: NavItem[] = [
+  { num: '01', title: 'Home', tag: 'Pilihan utama (2 sisi)', path: '/' },
+  { num: '02', title: 'Porto', tag: 'Interactive portfolio', path: '/porto' },
+  {
+    num: '03',
+    title: 'Tugas',
+    tag: 'Aplikasi Tugas Kuliah & Docs',
+    path: '/tugas',
+  },
+  { num: '04', title: 'Work', tag: 'Projects', path: '/work' },
+  { num: '05', title: 'About', tag: 'Who I am', path: '/about' },
+  { num: '06', title: 'Contact', tag: 'Get in touch', path: '/contact' },
 ];
 
 // Overlay animation variants
-const overlayVariants = {
+const overlayVariants: Variants = {
   hidden: {
     clipPath: 'inset(0 0 100% 0)',
     transition: { duration: 0.55, ease: [0.65, 0, 0.35, 1] },
@@ -28,21 +35,29 @@ const overlayVariants = {
 };
 
 // Nav item stagger
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { opacity: 0, y: 30 },
-  visible: (i) => ({
+  visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: 0.15 + i * 0.08, duration: 0.5, ease: [0.65, 0, 0.35, 1] },
+    transition: {
+      delay: 0.15 + i * 0.08,
+      duration: 0.5,
+      ease: [0.65, 0, 0.35, 1],
+    },
   }),
 };
 
-export default function MenuOverlay({ isOpen, onClose }) {
+export interface MenuOverlayProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export default function MenuOverlay({ isOpen, onClose }: MenuOverlayProps) {
   const navigate = useNavigate();
 
-  const handleNav = (path) => {
+  const handleNav = (path: string): void => {
     onClose();
-    // Small delay to let overlay close
     setTimeout(() => navigate(path), 300);
   };
 
@@ -61,14 +76,14 @@ export default function MenuOverlay({ isOpen, onClose }) {
         >
           {/* Horizontal hairlines */}
           <div className="menu-overlay__lines" aria-hidden="true">
-            {[...Array(6)].map((_, i) => (
+            {[...Array(6)].map((_, i: number) => (
               <div className="menu-overlay__line" key={i} />
             ))}
           </div>
 
           {/* Nav items */}
           <nav className="menu-overlay__nav">
-            {NAV_ITEMS.map((item, i) => (
+            {NAV_ITEMS.map((item: NavItem, i: number) => (
               <motion.div
                 key={item.title}
                 className="menu-nav-item"
@@ -80,7 +95,9 @@ export default function MenuOverlay({ isOpen, onClose }) {
                 id={`nav-item-${item.title.toLowerCase()}`}
               >
                 <span className="menu-nav-item__num">({item.num})</span>
-                <span className="menu-nav-item__title">{item.title.toUpperCase()}</span>
+                <span className="menu-nav-item__title">
+                  {item.title.toUpperCase()}
+                </span>
                 <span className="menu-nav-item__tag">{item.tag}</span>
               </motion.div>
             ))}
