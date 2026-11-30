@@ -1,0 +1,387 @@
+/* ==========================================================================
+   src/pages/About.css
+   Styling Halaman Profil & Identitas Mahasiswa (Ziyadul Quwwah Ahmad Yasin)
+   ========================================================================== */
+
+.about-page {
+  position: fixed;
+  inset: 0;
+  left: var(--sidebar-w);
+  right: var(--sidebar-w);
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: var(--bg-main);
+  color: var(--text-dark);
+  font-family: var(--font-sans);
+  z-index: 20;
+  padding: 36px 40px 96px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(17, 17, 17, 0.25) transparent;
+}
+
+.about-page::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+}
+
+.about-page::-webkit-scrollbar-thumb {
+  background: rgba(17, 17, 17, 0.22);
+  border-radius: 999px;
+}
+
+.about-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* ── Topbar ── */
+.about-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.about-topbar__id {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dark);
+}
+
+.about-topbar__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.about-topbar__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.about-nav-link {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.65);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+}
+
+.about-nav-link:hover,
+.about-nav-link--primary {
+  background: var(--bg-dark);
+  color: var(--text-light);
+  border-color: var(--bg-dark);
+}
+
+.about-nav-link--primary:hover {
+  background: #27272a;
+}
+
+/* ── Profile Card ── */
+.about-profile-card {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.about-profile-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+.about-avatar {
+  flex-shrink: 0;
+  color: var(--text-dark);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.about-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.about-identity__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.about-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.about-badge--dark {
+  background: var(--bg-dark);
+  color: var(--text-light);
+}
+
+.about-badge--accent {
+  background: rgba(157, 160, 234, 0.28);
+  color: #1e1b4b;
+}
+
+.about-identity__name {
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 3.6vw, 42px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text-dark);
+}
+
+.about-identity__headline {
+  font-size: 15px;
+  color: #444;
+  font-weight: 500;
+}
+
+.about-profile-card__bio {
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: #2c2c2c;
+  max-width: 900px;
+}
+
+.about-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 8px;
+}
+
+.about-info-box {
+  background: rgba(237, 237, 237, 0.65);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.about-info-box__label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.about-info-box__value {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+/* ── Two Column Education & Organization ── */
+.about-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.about-section-card {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-section-card--dark {
+  background: var(--bg-dark);
+  color: var(--text-light);
+  border-color: #27272a;
+}
+
+.about-section-card__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.about-section-card--dark .about-section-card__eyebrow {
+  color: var(--accent);
+}
+
+.about-section-card__title {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.about-section-card__sub {
+  font-size: 14px;
+  font-weight: 600;
+  color: #444;
+}
+
+.about-section-card--dark .about-section-card__sub {
+  color: #d4d4d8;
+}
+
+.about-section-card__desc {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #3a3a3a;
+  margin-top: 4px;
+}
+
+.about-section-card--dark .about-section-card__desc {
+  color: #e4e4e7;
+}
+
+/* ── Focus & Skills Grid ── */
+.about-skills-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.about-skills-section__header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.about-skills-section__title {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.about-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.about-skill-card {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-skill-card__tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.about-skill-card__title {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.about-skill-card__desc {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #3a3a3a;
+}
+
+.about-skill-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.about-skill-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(157, 160, 234, 0.2);
+  color: #111;
+  font-weight: 500;
+}
+
+/* ── Footer Links ── */
+.about-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  font-size: 13.5px;
+}
+
+.about-footer-links__right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.about-ext-link {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.7);
+  transition: all 0.2s ease;
+}
+
+.about-ext-link:hover {
+  background: var(--bg-dark);
+  color: var(--text-light);
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .about-quick-grid,
+  .about-two-col,
+  .about-skills-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-page {
+    padding: 24px 18px 88px;
+  }
+}

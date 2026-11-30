@@ -32,7 +32,7 @@ export default function Contact() {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.3, duration: 0.6 }}
       >
-        Get in touch
+        Ziyadul Quwwah Ahmad Yasin (NIM: 1247050053)
       </motion.p>
 
       <motion.div
@@ -41,7 +41,29 @@ export default function Contact() {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.5, duration: 0.6 }}
       >
-        hello@portoziyad.web.id
+        <a
+          href="https://github.com/ZiiAct"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub: @ZiiAct
+        </a>{' '}
+        •{' '}
+        <a
+          href="https://www.linkedin.com/in/ziyadul-quwwah-40355b363"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          LinkedIn
+        </a>{' '}
+        •{' '}
+        <a
+          href="https://www.instagram.com/ziyadul_q/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Instagram: @ziyadul_q
+        </a>
       </motion.div>
     </div>
   );
