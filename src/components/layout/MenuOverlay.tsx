@@ -10,16 +10,25 @@ import './MenuOverlay.css';
 
 const NAV_ITEMS: NavItem[] = [
   { num: '01', title: 'Home', tag: 'Pilihan utama (2 sisi)', path: '/' },
-  { num: '02', title: 'Porto', tag: 'Interactive portfolio', path: '/porto' },
+  {
+    num: '02',
+    title: 'Portfolio',
+    tag: 'Interactive Component UI',
+    path: '/portfolio',
+  },
   {
     num: '03',
-    title: 'Tugas',
-    tag: 'Aplikasi Tugas Kuliah & Docs',
-    path: '/tugas',
+    title: 'About',
+    tag: 'Ziyadul Quwwah (1247050053)',
+    path: '/about',
   },
-  { num: '04', title: 'Work', tag: 'Projects', path: '/work' },
-  { num: '05', title: 'About', tag: 'Who I am', path: '/about' },
-  { num: '06', title: 'Contact', tag: 'Get in touch', path: '/contact' },
+  {
+    num: '04',
+    title: 'Tasks',
+    tag: 'Aplikasi Tugas Kuliah & Docs',
+    path: '/tasks',
+  },
+  { num: '05', title: 'Contact', tag: 'Get in touch', path: '/contact' },
 ];
 
 // Overlay animation variants
@@ -110,19 +119,19 @@ export default function MenuOverlay({ isOpen, onClose }: MenuOverlayProps) {
               className="menu-overlay__bottom-link"
               id="menu-email-link"
             >
-              Get in touch
+              Ziyadul Quwwah Ahmad Yasin (1247050053)
             </a>
             <a
-              href="https://github.com/"
+              href="https://github.com/ZiiAct"
               target="_blank"
               rel="noopener noreferrer"
               className="menu-overlay__bottom-link"
               id="menu-github-link"
             >
-              GitHub
+              GitHub (@ZiiAct)
             </a>
             <a
-              href="https://linkedin.com/"
+              href="https://www.linkedin.com/in/ziyadul-quwwah-40355b363"
               target="_blank"
               rel="noopener noreferrer"
               className="menu-overlay__bottom-link"

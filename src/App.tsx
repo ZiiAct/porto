@@ -2,18 +2,17 @@
  * App.tsx — Root component (TypeScript)
  *
  * Provides:
- *  - Fixed frame layout (sidebar, menu button, menu overlay)
+ *  - Fixed frame layout (sidebar, global student identity bar, menu button, menu overlay)
  *  - React Router page routing:
- *      /       -> Home (Split-screen 2 sisi: Portofolio vs Manajemen Tugas)
- *      /porto  -> Portfolio (Horizontal scroll canvas portofolio)
- *      /tugas  -> Tasks (Aplikasi Manajemen Daftar Tugas Kuliah & Dokumentasi)
- *      /work, /about, /contact
- *  - Framer Motion page transitions
- *  - Global menu state
+ *      /                   -> Home (Split-screen 2 sisi + Portfolio Highlights)
+ *      /porto, /portfolio  -> Portfolio (Component-Based Interactive Portfolio)
+ *      /about              -> About (Profil Mahasiswa: Ziyadul Quwwah Ahmad Yasin - 1247050053)
+ *      /tugas, /tasks      -> Tasks (Aplikasi Manajemen Daftar Tugas Kuliah & Dokumentasi)
+ *      /work, /contact
  */
 
 import React, { useState } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation, Link } from 'react-router-dom';
 import { AnimatePresence, motion, Variants } from 'framer-motion';
 
 import Sidebar from './components/layout/Sidebar';
@@ -74,6 +73,17 @@ export default function App() {
         ))}
       </div>
 
+      {/* ── Global Student Identity Badge (Visible across the entire site) ── */}
+      <div className="global-student-bar" aria-label="Identitas Mahasiswa">
+        <Link to="/about" className="global-student-bar__pill">
+          <span className="global-student-bar__dot" />
+          <span className="global-student-bar__name">
+            Ziyadul Quwwah Ahmad Yasin
+          </span>
+          <span className="global-student-bar__nim">NIM: 1247050053</span>
+        </Link>
+      </div>
+
       {/* ── Left sidebar ── */}
       <Sidebar isDark={menuOpen} />
 
@@ -112,6 +122,14 @@ export default function App() {
           />
           <Route
             path="/tugas"
+            element={
+              <AnimatedPage>
+                <Tasks />
+              </AnimatedPage>
+            }
+          />
+          <Route
+            path="/tasks"
             element={
               <AnimatedPage>
                 <Tasks />

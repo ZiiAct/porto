@@ -1,14 +1,17 @@
 /**
- * Home.tsx — Halaman Utama (Split-Screen Gateway)
+ * Home.tsx — Halaman Utama (Split-Screen Gateway + Portfolio Highlights)
+ * Mahasiswa: Ziyadul Quwwah Ahmad Yasin (NIM: 1247050053)
  *
  * Memberikan pilihan 2 sisi sejak awal masuk website:
- *  - Sisi Kiri  (01): Menuju Portofolio (/porto)
- *  - Sisi Kanan (02): Menuju Aplikasi Manajemen Daftar Tugas Kuliah (/tugas)
+ *  - Sisi Kiri  (01): Menuju Portofolio Interaktif (/portfolio)
+ *  - Sisi Kanan (02): Menuju Aplikasi Manajemen Daftar Tugas Kuliah (/tasks)
  */
 
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import TechBadge from '../components/portfolio/TechBadge';
+import { INITIAL_PORTFOLIO_PROJECTS } from '../utils/portfolioData';
 import './Home.css';
 
 type HoveredSide = 'left' | 'right' | null;
@@ -21,16 +24,22 @@ export default function Home() {
   const navigate = useNavigate();
   const [hoveredSide, setHoveredSide] = useState<HoveredSide>(null);
 
+  const featuredCount: number = INITIAL_PORTFOLIO_PROJECTS.filter(
+    (p) => p.isFeatured
+  ).length;
+
   return (
     <div className="gateway">
-      {/* Top center pill indicator */}
-      <div className="gateway__top-pill" aria-hidden="true">
-        Select Experience
+      {/* Top center pill indicator with Student Identity */}
+      <div className="gateway__top-pill">
+        <Link to="/about">
+          Ziyadul Quwwah Ahmad Yasin • NIM 1247050053
+        </Link>
       </div>
 
       {/* Split-screen 2-sided container */}
       <div className="gateway__split">
-        {/* ── SISI KIRI: PORTOFOLIO ── */}
+        {/* ── SISI KIRI: PORTOFOLIO (Component-Based UI) ── */}
         <motion.section
           className={`gateway__panel gateway__panel--left ${
             hoveredSide === 'left'
@@ -41,13 +50,13 @@ export default function Home() {
           }`}
           onMouseEnter={() => setHoveredSide('left')}
           onMouseLeave={() => setHoveredSide(null)}
-          onClick={() => navigate('/porto')}
+          onClick={() => navigate('/portfolio')}
           role="button"
           tabIndex={0}
           aria-label="Masuk ke halaman Portofolio"
           id="gateway-left-porto"
           onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') navigate('/porto');
+            if (e.key === 'Enter' || e.key === ' ') navigate('/portfolio');
           }}
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
@@ -56,18 +65,30 @@ export default function Home() {
           <div className="gateway__content">
             <div className="gateway__meta">
               <span className="gateway__num">(01)</span>
-              <span className="gateway__category">SISI KIRI • CREATIVE ARCHIVE</span>
+              <span className="gateway__category">
+                SISI KIRI • COMPONENT-BASED UI PORTFOLIO
+              </span>
             </div>
 
             <h1 className="gateway__title">PORTFOLIO</h1>
 
             <p className="gateway__script">
-              Selected works &amp; interactive canvas
+              {INITIAL_PORTFOLIO_PROJECTS.length} Karya ({featuredCount} Unggulan) •
+              WebP &amp; Video Showcase
             </p>
 
             <p className="gateway__desc">
-              Eksplorasi karya desain, eksperimen visual, dan proyek kreatif Ziyad dalam tampilan kanvas horizontal interaktif.
+              Galeri karya interaktif berbasis komponen React reusable: AMV YouTube,
+              Video Kreatif Google Drive, serta 10 Desain Grafis &amp; UI/UX dengan
+              kompresor gambar WebP otomatis.
             </p>
+
+            {/* Reusable TechBadge Highlights */}
+            <div className="gateway__highlights">
+              <TechBadge label="YouTube & Drive Embed" variant="featured" />
+              <TechBadge label="HTML5 Canvas WebP Compressor" />
+              <TechBadge label="5 Reusable React Components" />
+            </div>
 
             <div className="gateway__cta-row">
               <span className="gateway__cta-btn">
@@ -94,13 +115,13 @@ export default function Home() {
           }`}
           onMouseEnter={() => setHoveredSide('right')}
           onMouseLeave={() => setHoveredSide(null)}
-          onClick={() => navigate('/tugas')}
+          onClick={() => navigate('/tasks')}
           role="button"
           tabIndex={0}
           aria-label="Masuk ke Aplikasi Manajemen Daftar Tugas Kuliah"
           id="gateway-right-tugas"
           onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') navigate('/tugas');
+            if (e.key === 'Enter' || e.key === ' ') navigate('/tasks');
           }}
           initial={{ opacity: 0, x: 30 }}
           animate={{ opacity: 1, x: 0 }}
@@ -121,8 +142,16 @@ export default function Home() {
             </p>
 
             <p className="gateway__desc">
-              Aplikasi web manajemen daftar tugas perkuliahan berbasis TypeScript &amp; Vite lengkap dengan fitur CRUD, filter status, serta dokumentasi arsitektur.
+              Aplikasi web manajemen daftar tugas perkuliahan berbasis TypeScript &amp;
+              Vite lengkap dengan fitur CRUD, filter status, serta dokumentasi
+              arsitektur pengembangan.
             </p>
+
+            <div className="gateway__highlights">
+              <TechBadge label="TypeScript Generics <T>" variant="featured" />
+              <TechBadge label="Vite + .env Config" />
+              <TechBadge label="LocalStorage CRUD" />
+            </div>
 
             <div className="gateway__cta-row">
               <span className="gateway__cta-btn gateway__cta-btn--accent">
@@ -134,14 +163,14 @@ export default function Home() {
         </motion.section>
       </div>
 
-      {/* Bottom status strip mirroring BottomBar aesthetic */}
+      {/* Bottom status strip */}
       <footer className="gateway__bottom" aria-label="Navigasi cepat">
-        <span className="gateway__bottom-left">01 / PORTOFOLIO (/porto)</span>
+        <span className="gateway__bottom-left">01 / PORTOFOLIO (/portfolio)</span>
         <span className="gateway__bottom-center">
-          ▶ PILIH DESTINASI HALAMAN
+          ▶ ZIYADUL QUWWAH AHMAD YASIN — NIM 1247050053
         </span>
         <span className="gateway__bottom-right">
-          02 / MANAJEMEN TUGAS (/tugas)
+          02 / MANAJEMEN TUGAS (/tasks)
         </span>
       </footer>
     </div>

@@ -1,6 +1,6 @@
 /**
  * Sidebar.tsx
- * Fixed left edge: vertical name + role label (TypeScript).
+ * Fixed left edge: vertical student name + NIM label (TypeScript).
  */
 
 import { motion } from 'framer-motion';
@@ -20,16 +20,16 @@ export default function Sidebar({ isDark = false }: SidebarProps) {
       transition={{ duration: 0.8, delay: 0.2 }}
     >
       <Link to="/" className="sidebar__name" title="Beranda Portofolio">
-        <span className="sidebar__play">▶</span> Ziyad
+        <span className="sidebar__play">▶</span> Ziyadul Quwwah Ahmad Yasin
       </Link>
 
-      {/* Role & Quick link to Tugas App — bottom of sidebar */}
+      {/* NIM & Quick link to Profile — bottom of sidebar */}
       <Link
-        to="/tugas"
+        to="/about"
         className="sidebar__role"
-        title="Buka Aplikasi Manajemen Tugas Kuliah"
+        title="Profil Mahasiswa — NIM 1247050053"
       >
-        Developer &amp; Designer • Tugas
+        NIM 1247050053 • Informatika
       </Link>
     </motion.aside>
   );

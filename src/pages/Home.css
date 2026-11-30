@@ -23,13 +23,20 @@
   z-index: 30;
   border: 1.5px solid var(--text-dark);
   border-radius: 999px;
-  padding: 5px 22px;
+  padding: 6px 20px;
   background: var(--bg-main);
-  font-family: var(--font-script);
-  font-size: 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
   color: var(--text-dark);
-  pointer-events: none;
   white-space: nowrap;
+}
+
+.gateway__highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
 }
 
 /* ── 2-Sided Split Container ── */
