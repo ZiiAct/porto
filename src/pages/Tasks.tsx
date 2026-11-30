@@ -579,7 +579,7 @@ export default function Tasks() {
             <div className="tasks-list-toolbar">
               <div className="tasks-panel-header">
                 <span className="tasks-panel-header__num">
-                  DAFTAR TUGAS • {stats.completedTasks} SELESAI / {stats.pendingTasks} BELUM SELESAI
+                  FILTER: {statusFilter.toUpperCase()} • {stats.completedTasks} SELESAI / {stats.pendingTasks} BELUM SELESAI ({stats.completionRate}%)
                 </span>
                 <h2 className="tasks-panel-header__title">
                   Daftar Tugas Kuliah ({filteredTasks.length} dari {stats.totalTasks} Tugas)
