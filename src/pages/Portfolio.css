@@ -1,60 +1,924 @@
-/* ==========================================
-   Portfolio.tsx — Portfolio Showcase styles
-   ========================================== */
+/* ==========================================================================
+   src/pages/Portfolio.css
+   Styling Halaman Portofolio Interaktif & 5 Komponen Reusable:
+   MediaRenderer, TechBadge, FilterPill, ProjectCard, DetailModal
+   ========================================================================== */
 
-/* ── Outer container (clips horizontal overflow) ── */
-.portfolio {
+.porto-page {
   position: fixed;
   inset: 0;
+  left: var(--sidebar-w);
+  right: var(--sidebar-w);
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: var(--bg-main);
+  color: var(--text-dark);
+  font-family: var(--font-sans);
+  z-index: 20;
+  padding: 32px 36px 96px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(17, 17, 17, 0.25) transparent;
+}
+
+.porto-page::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+}
+
+.porto-page::-webkit-scrollbar-thumb {
+  background: rgba(17, 17, 17, 0.22);
+  border-radius: 999px;
+}
+
+.porto-container {
+  max-width: 1260px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* ── Header & Student Identity ── */
+.porto-header {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--border);
+}
+
+.porto-header__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.porto-student-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--bg-dark);
+  color: var(--text-light);
+  font-size: 13px;
+}
+
+.porto-student-pill__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.porto-student-pill__nim {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(157, 160, 234, 0.24);
+  color: var(--accent);
+}
+
+.porto-header__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.porto-nav-btn {
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.7);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+}
+
+.porto-nav-btn:hover {
+  background: var(--bg-dark);
+  color: var(--text-light);
+  border-color: var(--bg-dark);
+}
+
+.porto-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.porto-hero__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.porto-hero__title {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 4.2vw, 48px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.porto-hero__subtitle {
+  max-width: 840px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #3a3a3a;
+}
+
+.porto-hero__subtitle code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(157, 160, 234, 0.25);
+}
+
+.porto-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.porto-cta-btn {
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.porto-cta-btn--primary {
+  background: var(--bg-dark);
+  color: var(--text-light);
+}
+
+.porto-cta-btn--primary:hover {
+  background: #27272a;
+}
+
+.porto-cta-btn--active {
+  background: #991b1b;
+  color: #fff;
+}
+
+.porto-cta-btn--secondary {
+  background: rgba(157, 160, 234, 0.25);
+  color: #111;
+  border: 1px solid rgba(157, 160, 234, 0.5);
+}
+
+.porto-cta-btn--secondary:hover {
+  background: var(--accent);
+}
+
+.porto-cta-btn--ghost {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--border);
+  color: #333;
+}
+
+.porto-cta-btn--ghost:hover {
+  background: #fff;
+}
+
+/* ── Add Project & WebP Compressor Panel ── */
+.porto-add-panel {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
+}
+
+.porto-section-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #4338ca;
+  font-weight: 600;
+}
+
+.porto-add-panel__header h2 {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  margin-top: 4px;
+}
+
+.porto-add-panel__header p {
+  font-size: 14px;
+  color: #444;
+  margin-top: 4px;
+}
+
+.porto-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.porto-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.porto-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.porto-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.porto-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #222;
+}
+
+.porto-field input[type='text'],
+.porto-field input[type='url'],
+.porto-field select,
+.porto-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  background: #fff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+.porto-field--checkbox {
+  justify-content: flex-end;
+}
+
+.porto-field--checkbox label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 10px 0;
+}
+
+.porto-upload-zone {
+  padding: 20px;
+  border: 2px dashed rgba(79, 70, 229, 0.35);
+  border-radius: 12px;
+  background: rgba(157, 160, 234, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.porto-upload-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.porto-upload-label span {
+  font-size: 12.5px;
+  color: #555;
+}
+
+.porto-compression-result {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.porto-compression-result__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.porto-compression-result__preview {
+  max-width: 320px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+/* ── Filter Bar & FilterPill (Reusable Component #3) ── */
+.porto-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.porto-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #333;
+  transition: all 0.2s ease;
+}
+
+.filter-pill:hover {
+  border-color: var(--bg-dark);
+}
+
+.filter-pill--active {
+  background: var(--bg-dark);
+  color: var(--text-light);
+  border-color: var(--bg-dark);
+}
+
+.filter-pill__count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.filter-pill--active .filter-pill__count {
+  background: rgba(157, 160, 234, 0.28);
+  color: var(--accent);
+}
+
+.porto-search-box {
+  flex: 1;
+  min-width: 250px;
+  max-width: 360px;
+}
+
+.porto-search-box input {
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 13.5px;
+}
+
+.porto-search-box input:focus {
+  outline: none;
+  border-color: var(--bg-dark);
+}
+
+/* ── Gallery Grid & ProjectCard (Reusable Component #4) ── */
+.porto-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.project-card {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.07);
+}
+
+.project-card--featured {
+  border-color: rgba(79, 70, 229, 0.35);
+}
+
+.project-card__media-wrap {
+  position: relative;
+  width: 100%;
+  background: #141416;
+  cursor: pointer;
   overflow: hidden;
 }
 
-/* ── Horizontal rail (moves on scroll) ── */
-.portfolio__rail {
-  display: flex;
-  flex-direction: row;
-  height: 100vh;
-  will-change: transform;
+/* ── MediaRenderer (Reusable Component #1) ── */
+.media-renderer {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
 }
 
-/* ── Minimap strip at top (thumbnail row) ── */
-.portfolio__minimap {
-  position: fixed;
-  top: 0;
-  left: var(--sidebar-w);
-  right: var(--sidebar-w);
-  height: 3px;
-  z-index: 40;
-  background: var(--border);
+.media-renderer__ratio {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%; /* 16:9 Aspect Ratio */
+  background: #0d0d0d;
 }
 
-.portfolio__minimap-progress {
+.media-renderer__ratio iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  background: var(--accent);
-  transition: width 0.3s ease;
+  border: 0;
 }
 
-/* ── Annotations sidebar (ON/OFF labels, right) ── */
-.portfolio__annotations {
-  position: fixed;
-  right: calc(var(--sidebar-w) + 4px);
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 40;
+.media-renderer--image {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #18181b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.media-renderer__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.project-card:hover .media-renderer__img {
+  transform: scale(1.03);
+}
+
+.media-renderer__webp-pill {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(13, 13, 13, 0.82);
+  color: #a5b4fc;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  backdrop-filter: blur(4px);
+}
+
+.media-renderer--folder {
+  aspect-ratio: 16 / 10;
+  background: #18181b;
+  color: #f5f5f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.media-renderer__folder-card {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 28px;
-  pointer-events: none;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
 }
 
-.portfolio__annotation-label {
-  writing-mode: vertical-rl;
+.media-renderer__folder-icon {
+  font-size: 32px;
+}
+
+.media-renderer__folder-title {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.media-renderer__folder-sub {
+  font-size: 12px;
+  color: #a1a1aa;
+}
+
+.media-renderer__folder-btn {
+  margin-top: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #111;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ── ProjectCard Body & TechBadge (Reusable Component #2) ── */
+.project-card__body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.project-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
+  font-size: 11px;
   color: var(--muted);
-  opacity: 0.6;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.project-card__title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.project-card__title {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.project-card__title:hover {
+  color: #4338ca;
+}
+
+.project-card__desc {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #444;
+  flex: 1;
+}
+
+.project-card__compression-info {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.project-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.tech-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   white-space: nowrap;
+}
+
+.tech-badge--default {
+  background: rgba(0, 0, 0, 0.06);
+  color: #333;
+}
+
+.tech-badge--featured {
+  background: #eef2ff;
+  color: #4338ca;
+  border: 1px solid #c7d2fe;
+  font-weight: 600;
+}
+
+.project-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  margin-top: 6px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.project-card__actions-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.project-card__btn {
+  padding: 6px 11px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  transition: all 0.2s ease;
+}
+
+.project-card__btn--detail {
+  background: var(--bg-dark);
+  color: var(--text-light);
+  border-color: var(--bg-dark);
+}
+
+.project-card__btn--detail:hover {
+  background: #27272a;
+}
+
+.project-card__btn--star {
+  background: #fff;
+  color: #444;
+}
+
+.project-card__btn--star.is-starred {
+  background: #fef3c7;
+  color: #b45309;
+  border-color: #fde68a;
+}
+
+.project-card__btn--delete {
+  background: #fff;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.project-card__btn--delete:hover {
+  background: #dc2626;
+  color: #fff;
+}
+
+/* ── Empty State ── */
+.porto-empty-state {
+  text-align: center;
+  padding: 56px 24px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ── React Architecture Documentation Section ── */
+.porto-react-docs {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.porto-react-docs__header h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 3vw, 32px);
+  margin-top: 6px;
+}
+
+.porto-react-docs__header p {
+  font-size: 15px;
+  color: #444;
+  margin-top: 6px;
+}
+
+.porto-react-docs__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.porto-doc-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.porto-doc-card__num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #4338ca;
+  font-weight: 600;
+}
+
+.porto-doc-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.porto-doc-card p,
+.porto-doc-card ul {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #334155;
+}
+
+.porto-doc-card ul {
+  padding-left: 18px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.porto-doc-card code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: #eef2ff;
+  color: #3730a3;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+/* ── DetailModal (Reusable Component #5) ── */
+.detail-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(13, 13, 13, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.detail-modal {
+  background: #ffffff;
+  color: #111111;
+  width: 100%;
+  max-width: 860px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-modal__header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #555;
+}
+
+.detail-modal__close {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.detail-modal__media {
+  background: #0d0d0d;
+  max-height: 520px;
+  overflow: hidden;
+}
+
+.detail-modal__media .media-renderer--image {
+  aspect-ratio: auto;
+  max-height: 500px;
+}
+
+.detail-modal__media .media-renderer__img {
+  max-height: 500px;
+  object-fit: contain;
+}
+
+.detail-modal__content {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.detail-modal__title {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.detail-modal__desc {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #333;
+}
+
+.detail-modal__webp-stats {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 13.5px;
+}
+
+.detail-modal__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.detail-modal__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.detail-modal__action-btn,
+.detail-modal__ext-btn {
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.detail-modal__action-btn {
+  background: #f1f5f9;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+}
+
+.detail-modal__ext-btn {
+  background: var(--bg-dark);
+  color: var(--text-light);
+}
+
+/* ── Responsive ── */
+@media (max-width: 1080px) {
+  .porto-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .porto-page {
+    padding: 24px 16px 88px;
+  }
+
+  .porto-grid,
+  .porto-form__grid,
+  .porto-react-docs__grid {
+    grid-template-columns: 1fr;
+  }
 }
