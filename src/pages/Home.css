@@ -48,8 +48,8 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding: 72px 56px 68px;
+  justify-content: center;
+  padding: 64px 60px;
   cursor: pointer;
   overflow: hidden;
   transition:
@@ -69,94 +69,13 @@
   opacity: 0.72;
 }
 
-/* ── Decorative ShapeMockup Composition in Background ── */
-.gateway__shapes {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.gateway__shape {
-  position: absolute;
-  transition: transform 0.65s var(--ease-smooth), opacity 0.45s ease;
-  opacity: 0.82;
-}
-
-/* Left Panel Shapes */
-.gateway__shape--l1 {
-  top: 12%;
-  left: 10%;
-  width: 220px;
-  height: 170px;
-  transform: rotate(-3deg);
-  z-index: 1;
-}
-
-.gateway__shape--l2 {
-  top: 22%;
-  left: 34%;
-  width: 165px;
-  height: 130px;
-  transform: rotate(2deg);
-  z-index: 2;
-}
-
-.gateway__shape--l3 {
-  top: 14%;
-  left: 58%;
-  width: 68px;
-  height: 68px;
-  z-index: 3;
-}
-
-/* Right Panel Shapes */
-.gateway__shape--r1 {
-  top: 12%;
-  right: 14%;
-  width: 220px;
-  height: 165px;
-  transform: rotate(2.5deg);
-  z-index: 1;
-}
-
-.gateway__shape--r2 {
-  top: 23%;
-  right: 34%;
-  width: 175px;
-  height: 130px;
-  transform: rotate(-2deg);
-  z-index: 2;
-}
-
-.gateway__shape--r3 {
-  top: 14%;
-  right: 56%;
-  width: 96px;
-  height: 54px;
-  z-index: 3;
-}
-
-/* Hover lift on shapes */
-.gateway__panel:hover .gateway__shape:nth-child(1) {
-  transform: translate(-6px, -8px) rotate(-1.5deg) scale(1.03);
-}
-
-.gateway__panel:hover .gateway__shape:nth-child(2) {
-  transform: translate(8px, 6px) rotate(1.5deg) scale(1.03);
-}
-
-.gateway__panel:hover .gateway__shape:nth-child(3) {
-  transform: translate(0, -10px) scale(1.06);
-}
-
 /* ── Panel Foreground Content ── */
 .gateway__content {
   position: relative;
   z-index: 5;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   max-width: 520px;
 }
 
@@ -319,10 +238,6 @@
   .gateway__divider {
     width: 100%;
     height: 1px;
-  }
-
-  .gateway__shapes {
-    opacity: 0.35;
   }
 
   .gateway__bottom {

@@ -4,15 +4,11 @@
  * Memberikan pilihan 2 sisi sejak awal masuk website:
  *  - Sisi Kiri  (01): Menuju Portofolio (/porto)
  *  - Sisi Kanan (02): Menuju Aplikasi Manajemen Daftar Tugas Kuliah (/tugas)
- *
- * Desain tetap selaras dengan estetika editorial portoziyad.web.id
- * (hairlines, tipografi Playfair Display + Dancing Script + DM Mono, serta ShapeMockup).
  */
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import ShapeMockup from '../components/ui/ShapeMockup';
 import './Home.css';
 
 type HoveredSide = 'left' | 'right' | null;
@@ -57,37 +53,6 @@ export default function Home() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.65, ease: [0.65, 0, 0.35, 1] }}
         >
-          {/* Decorative geometric shapes matching portfolio aesthetic */}
-          <div className="gateway__shapes" aria-hidden="true">
-            <div className="gateway__shape gateway__shape--l1">
-              <ShapeMockup
-                width="100%"
-                height="100%"
-                shape="rect"
-                color="lavender"
-                label="canvas"
-              />
-            </div>
-            <div className="gateway__shape gateway__shape--l2">
-              <ShapeMockup
-                width="100%"
-                height="100%"
-                shape="rounded"
-                color="dark"
-                label="works"
-              />
-            </div>
-            <div className="gateway__shape gateway__shape--l3">
-              <ShapeMockup
-                width="100%"
-                height="100%"
-                shape="circle"
-                color="warm"
-                label="01"
-              />
-            </div>
-          </div>
-
           <div className="gateway__content">
             <div className="gateway__meta">
               <span className="gateway__num">(01)</span>
@@ -141,37 +106,6 @@ export default function Home() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.65, delay: 0.08, ease: [0.65, 0, 0.35, 1] }}
         >
-          {/* Decorative geometric shapes matching portfolio aesthetic */}
-          <div className="gateway__shapes" aria-hidden="true">
-            <div className="gateway__shape gateway__shape--r1">
-              <ShapeMockup
-                width="100%"
-                height="100%"
-                shape="rounded"
-                color="charcoal"
-                label="typescript"
-              />
-            </div>
-            <div className="gateway__shape gateway__shape--r2">
-              <ShapeMockup
-                width="100%"
-                height="100%"
-                shape="rect"
-                color="sage"
-                label="vite + .env"
-              />
-            </div>
-            <div className="gateway__shape gateway__shape--r3">
-              <ShapeMockup
-                width="100%"
-                height="100%"
-                shape="pill"
-                color="lavender"
-                label="v1.0"
-              />
-            </div>
-          </div>
-
           <div className="gateway__content">
             <div className="gateway__meta">
               <span className="gateway__num">(02)</span>
