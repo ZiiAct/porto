@@ -37,6 +37,8 @@ import ProjectCard from '../components/portfolio/ProjectCard';
 import DetailModal from '../components/portfolio/DetailModal';
 import TechBadge from '../components/portfolio/TechBadge';
 import MediaRenderer from '../components/portfolio/MediaRenderer';
+import TechDocDeck from '../components/ui/TechDocDeck';
+import { PORTFOLIO_TECH_DOCS } from '../utils/techDocsData';
 import './Portfolio.css';
 
 const FILTER_OPTIONS: PortfolioFilter[] = [
@@ -538,6 +540,16 @@ export default function Portfolio() {
             </div>
           )}
         </section>
+
+        {/* ── KARTU PENJELASAN ARSITEKTUR REACT (MONOCHROME + EFEK CORETAN -> OVERLAY) ── */}
+        <TechDocDeck
+          sectionId="arsitektur-react"
+          eyebrow="COMPONENT-BASED UI WITH REACT"
+          heading="Arsitektur Komponen React pada Portofolio Ini"
+          description="Klik pada kartu di bawah untuk melihat penjelasan singkat mengenai komponen React yang dibuat serta penerapan Props, State (useState), dan Event Handling."
+          items={PORTFOLIO_TECH_DOCS}
+          columns={2}
+        />
 
       </div>
 

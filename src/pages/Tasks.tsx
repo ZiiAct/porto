@@ -25,6 +25,8 @@ import {
   filterByProperty,
   calculateTaskStats,
 } from '../utils/storage';
+import TechDocDeck from '../components/ui/TechDocDeck';
+import { TASKS_TECH_DOCS } from '../utils/techDocsData';
 import './Tasks.css';
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -717,6 +719,16 @@ export default function Tasks() {
             )}
           </div>
         </section>
+
+        {/* ── KARTU PENJELASAN TEKNOLOGI (MONOCHROME + EFEK CORETAN -> OVERLAY) ── */}
+        <TechDocDeck
+          sectionId="dokumentasi-teknis"
+          eyebrow="ARSITEKTUR & EKOSISTEM PENGEMBANGAN"
+          heading="Teknologi yang Digunakan pada Aplikasi Ini"
+          description="Klik pada kartu di bawah untuk membaca penjelasan singkat mengenai Git, npm, TypeScript, Vite, Environment Variables, serta peran Compiler, Transpiler, dan Bundler."
+          items={TASKS_TECH_DOCS}
+          columns={3}
+        />
       </div>
     </div>
   );

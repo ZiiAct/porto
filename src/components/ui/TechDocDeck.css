@@ -1,0 +1,380 @@
+/* ==========================================================================
+   src/components/ui/TechDocDeck.css
+   Monochrome Editorial Cards (Abu, Putih, Hitam) + Efek Coretan & Overlay
+   ========================================================================== */
+
+.tech-doc-deck {
+  border-top: 1px solid rgba(17, 17, 17, 0.14);
+  padding-top: 36px;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  font-family: var(--font-sans);
+  color: #111111;
+}
+
+.tech-doc-deck__header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tech-doc-deck__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #666666;
+}
+
+.tech-doc-deck__heading {
+  font-family: var(--font-sans);
+  font-size: clamp(22px, 2.8vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #111111;
+}
+
+.tech-doc-deck__desc {
+  max-width: 780px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #555555;
+}
+
+/* ── Grid Layout ── */
+.tech-doc-deck__grid {
+  display: grid;
+  gap: 16px;
+}
+
+.tech-doc-deck__grid--cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tech-doc-deck__grid--cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* ── Monochrome Card ── */
+.tech-doc-card {
+  position: relative;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid rgba(17, 17, 17, 0.14);
+  border-radius: 12px;
+  padding: 22px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform 0.25s cubic-bezier(0.65, 0, 0.35, 1),
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.tech-doc-card:hover {
+  transform: translateY(-2px);
+  border-color: #111111;
+  background: #fafafa;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+}
+
+.tech-doc-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #777777;
+}
+
+.tech-doc-card__num {
+  color: #111111;
+  font-weight: 500;
+}
+
+/* ── Title with Signature Strikethrough Line (Efek Coretan) ── */
+.tech-doc-card__title {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #111111;
+}
+
+.tech-doc-card__title-text {
+  position: relative;
+  display: inline;
+  background-image: linear-gradient(#111111, #111111);
+  background-repeat: no-repeat;
+  background-position: 0 54%;
+  background-size: 0% 2px;
+  transition:
+    background-size 0.3s cubic-bezier(0.65, 0, 0.35, 1),
+    color 0.25s ease;
+}
+
+/* Hover: preview coretan tipis halus */
+.tech-doc-card:hover .tech-doc-card__title-text {
+  background-size: 100% 1.5px;
+  color: #444444;
+}
+
+/* Click: efek coretan tegas menyapu penuh sebelum membuka overlay */
+.tech-doc-card.is-striking {
+  background: #f0f0f0;
+  border-color: #111111;
+  transform: scale(0.985);
+}
+
+.tech-doc-card.is-striking .tech-doc-card__title-text {
+  background-size: 100% 2.5px;
+  color: #777777;
+}
+
+/* Garis coretan horizontal melintasi seluruh kartu saat diklik */
+.tech-doc-card::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0%;
+  height: 1.5px;
+  background: #111111;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    width 0.3s cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 0.2s ease;
+}
+
+.tech-doc-card.is-striking::after {
+  width: 100%;
+  opacity: 0.75;
+}
+
+.tech-doc-card__summary {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #555555;
+  flex: 1;
+}
+
+.tech-doc-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  margin-top: 4px;
+  border-top: 1px solid #ececec;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #333333;
+}
+
+.tech-doc-card__arrow {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+.tech-doc-card:hover .tech-doc-card__arrow {
+  transform: translate(3px, -2px);
+}
+
+/* ── Monochrome Overlay Modal ── */
+.tech-doc-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 350;
+  background: rgba(13, 13, 13, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.tech-doc-modal {
+  width: 100%;
+  max-width: 720px;
+  max-height: 88vh;
+  background: #ffffff;
+  color: #111111;
+  border: 1px solid #262626;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.38);
+}
+
+.tech-doc-modal__header {
+  background: #0d0d0d;
+  color: #f5f5f5;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tech-doc-modal__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a3a3a3;
+}
+
+.tech-doc-modal__num {
+  color: #ffffff;
+}
+
+.tech-doc-modal__close {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: #f5f5f5;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+}
+
+.tech-doc-modal__close:hover {
+  background: #ffffff;
+  color: #0d0d0d;
+}
+
+.tech-doc-modal__body {
+  padding: 28px 28px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tech-doc-modal__title {
+  font-family: var(--font-sans);
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #111111;
+  line-height: 1.25;
+}
+
+.tech-doc-modal__lead {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #3f3f46;
+}
+
+.tech-doc-modal__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tech-doc-modal__point {
+  background: #f5f5f5;
+  border: 1px solid #e5e5e5;
+  border-left: 3px solid #111111;
+  border-radius: 8px;
+  padding: 13px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tech-doc-modal__point-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111111;
+}
+
+.tech-doc-modal__point-detail {
+  font-size: 13.8px;
+  line-height: 1.65;
+  color: #404040;
+}
+
+.tech-doc-modal__code {
+  background: #111111;
+  color: #e5e5e5;
+  padding: 16px 18px;
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  overflow-x: auto;
+  border: 1px solid #262626;
+}
+
+.tech-doc-modal__footer {
+  padding: 14px 24px;
+  border-top: 1px solid #e5e5e5;
+  background: #fafafa;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tech-doc-modal__nav-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #111111;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+}
+
+.tech-doc-modal__nav-btn:hover {
+  background: #111111;
+  color: #ffffff;
+  border-color: #111111;
+}
+
+.tech-doc-modal__counter {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #666666;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .tech-doc-deck__grid--cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .tech-doc-deck__grid--cols-3,
+  .tech-doc-deck__grid--cols-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .tech-doc-modal__body {
+    padding: 20px;
+  }
+}
