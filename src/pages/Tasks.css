@@ -21,7 +21,8 @@
   --app-accent-soft: #eef2ff;
 
   position: fixed;
-  inset: 0;
+  top: var(--topbar-h);
+  bottom: 0;
   left: var(--sidebar-w);
   right: var(--sidebar-w);
   overflow-y: auto;

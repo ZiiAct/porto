@@ -1,5 +1,5 @@
 /* ==========================================
-   Sidebar — Left edge vertical label
+   Sidebar — Left edge bezel (Hitam Putih Kontras)
    ========================================== */
 
 .sidebar {
@@ -8,25 +8,42 @@
   top: 0;
   bottom: 0;
   width: var(--sidebar-w);
-  z-index: 50;
+  z-index: 150;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-right: 1px solid var(--border);
-  gap: 0;
+  background: var(--bg-dark);
+  color: var(--text-light);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
-/* Vertical name */
+.sidebar__link {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+
+.sidebar__link:hover {
+  background: #232326;
+}
+
+/* Vertical label */
 .sidebar__name {
   writing-mode: vertical-rl;
   text-orientation: mixed;
   transform: rotate(180deg);
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.25em;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--text-dark);
+  color: var(--text-light);
   user-select: none;
   white-space: nowrap;
 }
@@ -35,37 +52,37 @@
   display: inline-block;
   margin-bottom: 6px;
   font-size: 8px;
-  opacity: 0.5;
+  opacity: 0.85;
 }
 
-/* Role label at bottom */
+/* Bottom clickable Profile tab */
 .sidebar__role {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  width: 100%;
   writing-mode: vertical-rl;
   text-orientation: mixed;
   transform: rotate(180deg);
   font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.2em;
+  font-size: 9px;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--muted);
-  text-align: right;
-  padding: 14px 0;
+  color: rgba(245, 245, 245, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
   white-space: nowrap;
-  overflow: hidden;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Dark variant (when menu is open) */
+.sidebar__role:hover {
+  background: #232326;
+  color: #ffffff;
+}
+
+/* Saat menu overlay terbuka */
 .sidebar--dark {
-  border-right-color: var(--border-light);
-}
-.sidebar--dark .sidebar__name,
-.sidebar--dark .sidebar__role {
-  color: var(--text-light);
-}
-.sidebar--dark .sidebar__play {
-  color: var(--text-light);
+  background: #141416;
+  border-right-color: rgba(255, 255, 255, 0.2);
 }

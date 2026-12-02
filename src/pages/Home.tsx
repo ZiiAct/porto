@@ -1,6 +1,5 @@
 /**
- * Home.tsx — Halaman Utama (Split-Screen Gateway + Portfolio Highlights)
- * Mahasiswa: Ziyadul Quwwah Ahmad Yasin (NIM: 1247050053)
+ * Home.tsx — Halaman Utama (Split-Screen Gateway)
  *
  * Memberikan pilihan 2 sisi sejak awal masuk website:
  *  - Sisi Kiri  (01): Menuju Portofolio Interaktif (/portfolio)
@@ -8,7 +7,7 @@
  */
 
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import TechBadge from '../components/portfolio/TechBadge';
 import { INITIAL_PORTFOLIO_PROJECTS } from '../utils/portfolioData';
@@ -30,17 +29,6 @@ export default function Home() {
 
   return (
     <div className="gateway">
-      {/* Top center pill indicator with Student Identity & Quick Catalog Link */}
-      <div className="gateway__top-pill">
-        <Link to="/about">
-          Ziyadul Quwwah Ahmad Yasin • NIM 1247050053
-        </Link>
-        <span> • </span>
-        <Link to="/katalog">
-          <strong>Katalog Buku &amp; Anime (/katalog) →</strong>
-        </Link>
-      </div>
-
       {/* Split-screen 2-sided container */}
       <div className="gateway__split">
         {/* ── SISI KIRI: PORTOFOLIO (Component-Based UI) ── */}
@@ -77,17 +65,16 @@ export default function Home() {
             <h1 className="gateway__title">PORTFOLIO</h1>
 
             <p className="gateway__script">
-              {INITIAL_PORTFOLIO_PROJECTS.length} Karya ({featuredCount} Unggulan) •
-              WebP &amp; Video Showcase
+              {INITIAL_PORTFOLIO_PROJECTS.length} Karya ({featuredCount}{' '}
+              Unggulan) • WebP &amp; Video Showcase
             </p>
 
             <p className="gateway__desc">
-              Galeri karya interaktif berbasis komponen React reusable: AMV YouTube,
-              Video Kreatif Google Drive, serta 10 Desain Grafis &amp; UI/UX dengan
+              Galeri karya interaktif berbasis komponen React reusable: AMV
+              YouTube, Video Kreatif Google Drive, serta 10 Desain Grafis dengan
               kompresor gambar WebP otomatis.
             </p>
 
-            {/* Reusable TechBadge Highlights */}
             <div className="gateway__highlights">
               <TechBadge label="YouTube & Drive Embed" variant="featured" />
               <TechBadge label="HTML5 Canvas WebP Compressor" />
@@ -135,7 +122,7 @@ export default function Home() {
             <div className="gateway__meta">
               <span className="gateway__num">(02)</span>
               <span className="gateway__category">
-                SISI KANAN • WEB APP &amp; DOKUMENTASI
+                SISI KANAN • WEB APP &amp; MANAJEMEN TUGAS
               </span>
             </div>
 
@@ -146,9 +133,9 @@ export default function Home() {
             </p>
 
             <p className="gateway__desc">
-              Aplikasi web manajemen daftar tugas perkuliahan berbasis TypeScript &amp;
-              Vite lengkap dengan fitur CRUD, filter status, serta dokumentasi
-              arsitektur pengembangan.
+              Aplikasi web manajemen daftar tugas perkuliahan berbasis
+              TypeScript &amp; Vite lengkap dengan fitur CRUD, filter status,
+              serta kartu dokumentasi arsitektur.
             </p>
 
             <div className="gateway__highlights">
@@ -166,17 +153,6 @@ export default function Home() {
           </div>
         </motion.section>
       </div>
-
-      {/* Bottom status strip */}
-      <footer className="gateway__bottom" aria-label="Navigasi cepat">
-        <span className="gateway__bottom-left">01 / PORTOFOLIO (/portfolio)</span>
-        <span className="gateway__bottom-center">
-          ▶ ZIYADUL QUWWAH AHMAD YASIN — NIM 1247050053
-        </span>
-        <span className="gateway__bottom-right">
-          02 / MANAJEMEN TUGAS (/tasks)
-        </span>
-      </footer>
     </div>
   );
 }

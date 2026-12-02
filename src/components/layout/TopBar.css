@@ -1,0 +1,148 @@
+/* ==========================================================================
+   TopBar.css — Global Top Bezel (Desain Pembatas Buku di Bagian Atas)
+   Kiri: Portofolio | Tengah: Nama & NIM | Kanan: Katalog & Tugas
+   ========================================================================== */
+
+.top-bezel {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-w);
+  right: var(--sidebar-w);
+  height: var(--topbar-h);
+  z-index: 80;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 24px;
+  background: var(--bg-main);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.top-bezel--dark {
+  background: var(--bg-dark);
+  border-bottom-color: var(--border-light);
+  color: rgba(245, 245, 245, 0.65);
+}
+
+.top-bezel__left {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.top-bezel__center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.top-bezel__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.top-bezel__link {
+  position: relative;
+  color: #555555;
+  padding: 4px 2px;
+  transition: color 0.2s ease;
+  white-space: nowrap;
+}
+
+.top-bezel__link:hover,
+.top-bezel__link.is-active {
+  color: var(--text-dark);
+}
+
+.top-bezel__link.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--text-dark);
+}
+
+.top-bezel__identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-dark);
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+  white-space: nowrap;
+}
+
+.top-bezel__identity:hover {
+  background: rgba(17, 17, 17, 0.07);
+}
+
+.top-bezel__identity.is-active {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.top-bezel__play {
+  font-size: 8px;
+  opacity: 0.7;
+}
+
+.top-bezel__sep {
+  opacity: 0.45;
+  user-select: none;
+}
+
+/* Dark state (saat MenuOverlay terbuka) */
+.top-bezel--dark .top-bezel__link {
+  color: rgba(245, 245, 245, 0.65);
+}
+
+.top-bezel--dark .top-bezel__link:hover,
+.top-bezel--dark .top-bezel__link.is-active,
+.top-bezel--dark .top-bezel__identity {
+  color: var(--text-light);
+}
+
+.top-bezel--dark .top-bezel__link.is-active::after {
+  background: var(--text-light);
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .top-bezel {
+    padding: 0 12px;
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    gap: 8px;
+  }
+
+  .top-bezel__identity span:last-child {
+    max-width: 190px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 600px) {
+  .top-bezel {
+    grid-template-columns: auto 1fr auto;
+    padding: 0 10px;
+    font-size: 9px;
+  }
+
+  .top-bezel__identity span:last-child {
+    max-width: 135px;
+  }
+}

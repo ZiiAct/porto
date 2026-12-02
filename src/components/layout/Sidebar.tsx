@@ -1,6 +1,6 @@
 /**
  * Sidebar.tsx
- * Fixed left edge: vertical student name + NIM label (TypeScript).
+ * Fixed left edge bezel (Hitam Putih kontras tinggi, lebih lebar & klikabel).
  */
 
 import { motion } from 'framer-motion';
@@ -17,19 +17,20 @@ export default function Sidebar({ isDark = false }: SidebarProps) {
       className={`sidebar${isDark ? ' sidebar--dark' : ''}`}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.8, delay: 0.2 }}
+      transition={{ duration: 0.6, delay: 0.1 }}
     >
-      <Link to="/" className="sidebar__name" title="Beranda Portofolio">
-        <span className="sidebar__play">▶</span> Ziyadul Quwwah Ahmad Yasin
+      <Link to="/" className="sidebar__link" title="Kembali ke Halaman Utama">
+        <span className="sidebar__name">
+          <span className="sidebar__play">▶</span> Home
+        </span>
       </Link>
 
-      {/* NIM & Quick link to Profile — bottom of sidebar */}
       <Link
         to="/about"
         className="sidebar__role"
-        title="Profil Mahasiswa — NIM 1247050053"
+        title="Buka Profil Mahasiswa"
       >
-        NIM 1247050053 • Informatika
+        Profile
       </Link>
     </motion.aside>
   );

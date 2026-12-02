@@ -5,31 +5,14 @@
 
 .gateway {
   position: fixed;
-  inset: 0;
+  top: var(--topbar-h);
+  bottom: 0;
   left: var(--sidebar-w);
   right: var(--sidebar-w);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   z-index: 10;
-}
-
-/* ── Top Center Pill (mirrors scroll hint pill) ── */
-.gateway__top-pill {
-  position: absolute;
-  top: 22px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 30;
-  border: 1.5px solid var(--text-dark);
-  border-radius: 999px;
-  padding: 6px 20px;
-  background: var(--bg-main);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: var(--text-dark);
-  white-space: nowrap;
 }
 
 .gateway__highlights {
@@ -46,7 +29,7 @@
   display: flex;
   flex-direction: row;
   width: 100%;
-  height: calc(100vh - 48px);
+  height: 100%;
 }
 
 /* ── Individual Side Panel ── */

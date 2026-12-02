@@ -15,7 +15,6 @@
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import {
   MediaType,
   PortfolioCategory,
@@ -219,31 +218,8 @@ export default function Portfolio() {
   return (
     <div className="porto-page">
       <div className="porto-container">
-        {/* ── TOP HEADER & STUDENT IDENTITY ── */}
+        {/* ── TOP HEADER ── */}
         <header className="porto-header">
-          <div className="porto-header__top">
-            <div className="porto-student-pill">
-              <span className="porto-student-pill__dot" />
-              <strong>Ziyadul Quwwah Ahmad Yasin</strong>
-              <span className="porto-student-pill__nim">NIM: 1247050053</span>
-            </div>
-
-            <nav className="porto-header__nav" aria-label="Navigasi portofolio">
-              <Link to="/" className="porto-nav-btn">
-                ← Menu Utama
-              </Link>
-              <Link to="/katalog" className="porto-nav-btn">
-                Katalog Buku &amp; Anime (/katalog)
-              </Link>
-              <Link to="/about" className="porto-nav-btn">
-                Profil Mahasiswa (/about)
-              </Link>
-              <Link to="/tasks" className="porto-nav-btn">
-                Aplikasi Tugas (/tasks)
-              </Link>
-            </nav>
-          </div>
-
           <div className="porto-hero">
             <span className="porto-hero__eyebrow">
               COMPONENT-BASED UI DEVELOPMENT WITH REACT • TYPESCRIPT + VITE

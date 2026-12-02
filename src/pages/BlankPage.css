@@ -5,7 +5,10 @@
 
 .blank-page {
   position: fixed;
-  inset: 0;
+  top: var(--topbar-h);
+  bottom: 0;
+  left: var(--sidebar-w);
+  right: var(--sidebar-w);
   display: flex;
   flex-direction: column;
   align-items: center;

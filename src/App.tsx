@@ -17,10 +17,11 @@
  */
 
 import React, { useState } from 'react';
-import { Routes, Route, useLocation, Link } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, Variants } from 'framer-motion';
 
 import { CatalogProvider } from './context/CatalogContext';
+import TopBar from './components/layout/TopBar';
 import Sidebar from './components/layout/Sidebar';
 import MenuButton from './components/layout/MenuButton';
 import MenuOverlay from './components/layout/MenuOverlay';
@@ -88,18 +89,10 @@ export default function App() {
         ))}
       </div>
 
-      {/* ── Global Student Identity Badge (Visible across the entire site) ── */}
-      <div className="global-student-bar" aria-label="Identitas Mahasiswa">
-        <Link to="/about" className="global-student-bar__pill">
-          <span className="global-student-bar__dot" />
-          <span className="global-student-bar__name">
-            Ziyadul Quwwah Ahmad Yasin
-          </span>
-          <span className="global-student-bar__nim">NIM: 1247050053</span>
-        </Link>
-      </div>
+      {/* ── Global Top Bezel (Portofolio | Nama & NIM | Katalog & Tugas) ── */}
+      <TopBar isDark={menuOpen} />
 
-      {/* ── Left sidebar ── */}
+      {/* ── Left sidebar (Hitam Putih Kontras) ── */}
       <Sidebar isDark={menuOpen} />
 
       {/* ── Right menu button ── */}
